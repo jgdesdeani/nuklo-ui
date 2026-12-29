@@ -1,0 +1,39 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "stepper",
+  "type": "registry:component",
+  "title": "Stepper",
+  "description": "Where someone is in a process and what comes next.",
+  "dependencies": [],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "components/nuklo/stepper/index.ts",
+      "type": "registry:component",
+      "target": "components/nuklo/stepper/index.ts",
+      "content": "export { Stepper, type Step, type StepperProps } from \"./stepper\";\n"
+    },
+    {
+      "path": "components/nuklo/stepper/stepper.tsx",
+      "type": "registry:component",
+      "target": "components/nuklo/stepper/stepper.tsx",
+      "content": "import type { ComponentPropsWithoutRef, ReactNode } from \"react\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface Step {\n  title: string;\n  description?: ReactNode;\n}\n\nexport interface StepperProps extends Omit<ComponentPropsWithoutRef<\"ol\">, \"children\"> {\n  steps: readonly Step[];\n  /** Index of the current step. Use `steps.length` when all are done. */\n  current: number;\n  doneLabel?: string;\n}\n\nexport function Stepper({ steps, current, doneLabel = \"Done\", className, ...props }: StepperProps) {\n  return (\n    <ol {...props} className={cn(\"text-sm\", className)}>\n      {steps.map((step, index) => {\n        const done = index < current;\n        const active = index === current;\n        return (\n          <li key={step.title} aria-current={active ? \"step\" : undefined} className=\"relative flex gap-3 pb-6 last:pb-0\">\n            {index < steps.length - 1 && (\n              <span aria-hidden=\"true\" className=\"absolute top-8 bottom-1 left-3.5 w-px -translate-x-1/2 bg-border\">\n                <span\n                  className={cn(\n                    \"block h-full origin-top bg-core transition-[scale] duration-300 motion-reduce:transition-none\",\n                    done ? \"scale-y-100\" : \"scale-y-0\",\n                  )}\n                />\n              </span>\n            )}\n            <span\n              aria-hidden=\"true\"\n              className={cn(\n                \"grid size-7 shrink-0 place-items-center rounded-full border text-xs font-medium tabular-nums transition-colors duration-300 motion-reduce:transition-none\",\n                done && \"border-core bg-core text-core-foreground\",\n                active && \"border-core bg-accent text-accent-foreground\",\n                !done && !active && \"border-border bg-card text-muted-foreground\",\n              )}\n            >\n              {done ? (\n                <svg viewBox=\"0 0 16 16\" fill=\"none\" className=\"size-4\">\n                  <path d=\"m4 8.5 2.75 2.75L12 5.5\" stroke=\"currentColor\" strokeWidth=\"1.75\" strokeLinecap=\"round\" strokeLinejoin=\"round\" />\n                </svg>\n              ) : (\n                index + 1\n              )}\n            </span>\n            <div className=\"pt-1\">\n              <p className={cn(\"font-medium\", !done && !active && \"text-muted-foreground\")}>\n                {step.title}\n                {done && <span className=\"sr-only\">, {doneLabel}</span>}\n              </p>\n              {step.description && <div className=\"mt-0.5 text-muted-foreground\">{step.description}</div>}\n            </div>\n          </li>\n        );\n      })}\n    </ol>\n  );\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "color-core": "var(--core)",
+      "color-core-foreground": "var(--core-foreground)"
+    },
+    "light": {
+      "core": "oklch(0.55 0.21 260)",
+      "core-foreground": "oklch(1 0 0)"
+    },
+    "dark": {
+      "core": "oklch(0.55 0.21 260)",
+      "core-foreground": "oklch(1 0 0)"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "avatar",
+  "type": "registry:component",
+  "title": "Avatar",
+  "description": "Initials for a person, with an optional photo on top.",
+  "dependencies": [
+    "class-variance-authority"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "components/nuklo/avatar/avatar.tsx",
+      "type": "registry:component",
+      "target": "components/nuklo/avatar/avatar.tsx",
+      "content": "import type { ComponentPropsWithoutRef, ReactNode } from \"react\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"@/lib/utils\";\n\nexport const avatarVariants = cva(\n  \"relative inline-grid shrink-0 place-items-center overflow-hidden rounded-full font-medium select-none\",\n  {\n    variants: {\n      tone: {\n        neutral: \"bg-secondary text-secondary-foreground\",\n        core: \"bg-accent text-accent-foreground\",\n        ink: \"bg-primary text-primary-foreground\",\n      },\n      size: { sm: \"size-7 text-xs\", md: \"size-9 text-sm\", lg: \"size-12 text-base\" },\n    },\n    defaultVariants: { tone: \"neutral\", size: \"md\" },\n  },\n);\n\nexport interface AvatarProps\n  extends Omit<ComponentPropsWithoutRef<\"span\">, \"children\">,\n    VariantProps<typeof avatarVariants> {\n  name: string;\n  /** An image element with an empty `alt`. It covers the initials. */\n  image?: ReactNode;\n}\n\nexport function Avatar({ name, image, tone, size, className, ...props }: AvatarProps) {\n  const words = name.trim().split(/\\s+/);\n  const initials = [words[0], words.length > 1 ? words.at(-1) : undefined]\n    .map((word) => word?.charAt(0).toUpperCase() ?? \"\")\n    .join(\"\");\n\n  return (\n    <span role=\"img\" aria-label={name} {...props} className={cn(avatarVariants({ tone, size }), className)}>\n      {initials}\n      {image && <span className=\"absolute inset-0 *:size-full *:object-cover\">{image}</span>}\n    </span>\n  );\n}\n"
+    },
+    {
+      "path": "components/nuklo/avatar/index.ts",
+      "type": "registry:component",
+      "target": "components/nuklo/avatar/index.ts",
+      "content": "export { Avatar, avatarVariants, type AvatarProps } from \"./avatar\";\n"
+    }
+  ]
+}

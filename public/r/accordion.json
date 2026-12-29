@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "accordion",
+  "type": "registry:component",
+  "title": "Accordion",
+  "description": "Questions and details that open one at a time.",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/motion-presets.json"
+  ],
+  "files": [
+    {
+      "path": "components/nuklo/accordion/accordion.tsx",
+      "type": "registry:component",
+      "target": "components/nuklo/accordion/accordion.tsx",
+      "content": "\"use client\";\n\nimport { useId, useState, type ComponentPropsWithoutRef, type ReactNode } from \"react\";\nimport { AnimatePresence, motion, useReducedMotion } from \"motion/react\";\nimport { pickTransition } from \"@/lib/motion-presets\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface AccordionItem {\n  id: string;\n  title: ReactNode;\n  content: ReactNode;\n}\n\nexport interface AccordionProps extends Omit<ComponentPropsWithoutRef<\"div\">, \"children\"> {\n  items: readonly AccordionItem[];\n  /** The item open at first. */\n  defaultOpen?: string;\n}\n\n/** One item is open at a time. */\nexport function Accordion({ items, defaultOpen, className, ...props }: AccordionProps) {\n  const baseId = useId();\n  const transition = pickTransition(\"reveal\", useReducedMotion());\n  const [open, setOpen] = useState<string | null>(defaultOpen ?? null);\n\n  return (\n    <div {...props} className={cn(\"w-full\", className)}>\n      {items.map((item) => {\n        const expanded = open === item.id;\n        const panelId = `${baseId}-${item.id}`;\n        return (\n          <div key={item.id} className=\"border-b border-border\">\n            <h3>\n              <button\n                type=\"button\"\n                aria-expanded={expanded}\n                aria-controls={panelId}\n                onClick={() => setOpen(expanded ? null : item.id)}\n                className=\"flex w-full items-center justify-between gap-6 rounded-sm py-4 text-left text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring\"\n              >\n                {item.title}\n                <svg\n                  viewBox=\"0 0 16 16\"\n                  aria-hidden=\"true\"\n                  className={cn(\n                    \"size-4 shrink-0 text-muted-foreground transition-transform duration-300 motion-reduce:transition-none\",\n                    expanded && \"rotate-45\",\n                  )}\n                >\n                  <path d=\"M8 3v10M3 8h10\" stroke=\"currentColor\" strokeWidth=\"1.5\" strokeLinecap=\"round\" />\n                </svg>\n              </button>\n            </h3>\n            <div id={panelId}>\n              <AnimatePresence initial={false}>\n                {expanded && (\n                  <motion.div\n                    className=\"overflow-hidden\"\n                    initial={{ height: 0, opacity: 0 }}\n                    animate={{ height: \"auto\", opacity: 1 }}\n                    exit={{ height: 0, opacity: 0 }}\n                    transition={transition}\n                  >\n                    <div className=\"pr-10 pb-5 text-sm leading-relaxed text-pretty text-muted-foreground\">\n                      {item.content}\n                    </div>\n                  </motion.div>\n                )}\n              </AnimatePresence>\n            </div>\n          </div>\n        );\n      })}\n    </div>\n  );\n}\n"
+    },
+    {
+      "path": "components/nuklo/accordion/index.ts",
+      "type": "registry:component",
+      "target": "components/nuklo/accordion/index.ts",
+      "content": "export { Accordion, type AccordionItem, type AccordionProps } from \"./accordion\";\n"
+    }
+  ]
+}

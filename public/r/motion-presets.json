@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "motion-presets",
+  "type": "registry:lib",
+  "title": "Motion presets",
+  "description": "Shared transitions used by Nuklo UI components.",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "lib/motion-presets.ts",
+      "type": "registry:lib",
+      "target": "lib/motion-presets.ts",
+      "content": "import type { Transition } from \"motion/react\";\n\n/** Shared transitions. Pair them with `useReducedMotion` through `pickTransition`. */\nexport const motionPresets = {\n  quick: { duration: 0.16, ease: [0.2, 0, 0, 1] },\n  reveal: { duration: 0.32, ease: [0.2, 0, 0, 1] },\n  settle: { type: \"spring\", stiffness: 520, damping: 38 },\n} as const satisfies Record<string, Transition>;\n\nconst instant: Transition = { duration: 0 };\n\nexport function pickTransition(\n  preset: keyof typeof motionPresets,\n  reducedMotion: boolean | null,\n): Transition {\n  return reducedMotion ? instant : motionPresets[preset];\n}\n"
+    }
+  ]
+}

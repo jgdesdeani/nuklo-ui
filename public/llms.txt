@@ -1,0 +1,50 @@
+# Nuklo UI
+
+> React components for TypeScript and Tailwind CSS, installed as source with the shadcn CLI.
+
+Install a component: npx shadcn@latest add https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/<name>.json
+
+## Free components
+
+- [Accordion](https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/accordion.json): Questions and details that open one at a time.
+- [Activity grid](https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/activity-grid.json): Daily counts as a grid, darker on busier days.
+- [Calendar](https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/calendar.json): Pick a day with the pointer or the arrow keys, in any language.
+- [OTP input](https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/otp-input.json): Verification code boxes that accept paste and autofill.
+- [Progress ring](https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/progress-ring.json): Circular progress with room for a number inside.
+- [Avatar](https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/avatar.json): Initials for a person, with an optional photo on top.
+- [Badge](https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/badge.json): Small label with neutral, accent, success, warning and destructive states.
+- [Button](https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/button.json): Action button with six variants and an animated loading state that keeps its width.
+- [Checkbox](https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/checkbox.json): Native checkbox with an animated mark.
+- [Input](https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/input.json): Text field with focus, error and disabled states.
+- [Radio indicator](https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/radio-indicator.json): Animated radio dot for building custom selectable controls.
+- [Segmented control](https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/segmented-control.json): Two to five options in a row, with a marker that slides to the choice.
+- [Skeleton](https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/skeleton.json): Placeholder that holds the layout while content loads.
+- [Slider](https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/slider.json): Range input with a filled track and a large, easy to grab handle.
+- [Switch](https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/switch.json): On and off control built on a native checkbox, so it submits with forms.
+- [Tooltip](https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/tooltip.json): Short hint shown on hover and keyboard focus.
+- [Radio cards](https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/radio-cards.json): Selectable cards for shipping methods, plans and other single choices.
+- [Search bar](https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/search-bar.json): Search field with its button inside and a loading state.
+- [Metric card](https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/metric-card.json): A number, its change and an area chart you can read by pointer or keyboard.
+- [Alert](https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/alert.json): Message that stays in the page, in five tones, with room for a fix.
+- [Breadcrumb](https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/breadcrumb.json): Path from the top level to the current page. Works with any router.
+- [Dialog](https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/dialog.json): Focused window for a decision or a short form.
+- [Drawer](https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/drawer.json): Side panel for details and longer forms, with a fixed footer.
+- [Dropdown menu](https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/dropdown-menu.json): List of actions with icons, shortcuts and a destructive style.
+- [Empty state](https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/empty-state.json): What to show, and what to do next, when there is nothing yet.
+- [File dropzone](https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/file-dropzone.json): Drop or browse for files, with checks for type and size.
+- [Form field](https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/form-field.json): Label, hint and error for any control, wired for screen readers.
+- [Pagination](https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/pagination.json): Moves through pages without the buttons shifting.
+- [Popover](https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/popover.json): Small panel anchored to the element that opens it.
+- [Progress](https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/progress.json): How much of a known task is done.
+- [Radio group](https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/radio-group.json): One choice from a short list, with a hint for each option.
+- [Select](https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/select.json): One choice from a menu, with typing to find an option.
+- [Stepper](https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/stepper.json): Where someone is in a process and what comes next.
+- [Tabs](https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/tabs.json): Switches between related views with a sliding marker.
+- [Textarea](https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/textarea.json): Longer text in a field that grows as you write.
+- [Toast](https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/toast.json): Short confirmations that stack, pause on hover and can offer an undo.
+- [Combobox](https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/combobox.json): Select with search, for long lists of people, projects or countries.
+- [Command palette](https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/command-palette.json): Search and run anything from the keyboard with Ctrl K.
+- [Date picker](https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/date-picker.json): Date field that opens a calendar, in any language.
+- [Usage meter](https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/usage-meter.json): How much of a plan's allowance is used, with a warning before the limit.
+- [Data table](https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/data-table.json): Sortable rows with selection and actions for many rows at once.
+- [Plan picker](https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/plan-picker.json): Subscription plans with monthly and yearly prices in any currency.

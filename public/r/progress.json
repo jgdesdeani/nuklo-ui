@@ -1,0 +1,41 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "progress",
+  "type": "registry:component",
+  "title": "Progress",
+  "description": "How much of a known task is done.",
+  "dependencies": [
+    "class-variance-authority"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "components/nuklo/progress/index.ts",
+      "type": "registry:component",
+      "target": "components/nuklo/progress/index.ts",
+      "content": "export { Progress, type ProgressProps } from \"./progress\";\n"
+    },
+    {
+      "path": "components/nuklo/progress/progress.tsx",
+      "type": "registry:component",
+      "target": "components/nuklo/progress/progress.tsx",
+      "content": "import type { ComponentPropsWithoutRef } from \"react\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"@/lib/utils\";\n\nconst fillVariants = cva(\"h-full origin-left rounded-full transition-[width] duration-500 ease-out motion-reduce:transition-none\", {\n  variants: {\n    tone: { core: \"bg-core\", warning: \"bg-warning-foreground\", destructive: \"bg-destructive\" },\n  },\n  defaultVariants: { tone: \"core\" },\n});\n\nexport interface ProgressProps\n  extends Omit<ComponentPropsWithoutRef<\"div\">, \"children\" | \"role\">,\n    VariantProps<typeof fillVariants> {\n  value: number;\n  max?: number;\n}\n\n/** Name it with `aria-label` or `aria-labelledby`. */\nexport function Progress({ value, max = 100, tone, className, ...props }: ProgressProps) {\n  const current = Math.min(max, Math.max(0, value));\n  return (\n    <div\n      {...props}\n      role=\"progressbar\"\n      aria-valuemin={0}\n      aria-valuemax={max}\n      aria-valuenow={current}\n      className={cn(\"h-1.5 w-full overflow-hidden rounded-full bg-secondary\", className)}\n    >\n      <div className={fillVariants({ tone })} style={{ width: `${max > 0 ? (current / max) * 100 : 0}%` }} />\n    </div>\n  );\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "color-core": "var(--core)",
+      "color-warning-foreground": "var(--warning-foreground)"
+    },
+    "light": {
+      "core": "oklch(0.55 0.21 260)",
+      "warning-foreground": "oklch(0.46 0.1 60)"
+    },
+    "dark": {
+      "core": "oklch(0.55 0.21 260)",
+      "warning-foreground": "oklch(0.88 0.09 75)"
+    }
+  }
+}

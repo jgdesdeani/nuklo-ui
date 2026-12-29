@@ -1,0 +1,39 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "progress-ring",
+  "type": "registry:component",
+  "title": "Progress ring",
+  "description": "Circular progress with room for a number inside.",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/motion-presets.json"
+  ],
+  "files": [
+    {
+      "path": "components/nuklo/progress-ring/index.ts",
+      "type": "registry:component",
+      "target": "components/nuklo/progress-ring/index.ts",
+      "content": "export { ProgressRing, type ProgressRingProps } from \"./progress-ring\";\n"
+    },
+    {
+      "path": "components/nuklo/progress-ring/progress-ring.tsx",
+      "type": "registry:component",
+      "target": "components/nuklo/progress-ring/progress-ring.tsx",
+      "content": "\"use client\";\n\nimport type { ComponentPropsWithoutRef, ReactNode } from \"react\";\nimport { motion, useReducedMotion } from \"motion/react\";\nimport { pickTransition } from \"@/lib/motion-presets\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface ProgressRingProps extends Omit<ComponentPropsWithoutRef<\"div\">, \"role\"> {\n  /** Accessible name, such as \"Storage used\". */\n  \"aria-label\": string;\n  /** From 0 to 100. */\n  value: number;\n  /** Shown in the middle. */\n  children?: ReactNode;\n}\n\nexport function ProgressRing({ value, children, className, ...props }: ProgressRingProps) {\n  const transition = pickTransition(\"reveal\", useReducedMotion());\n  const amount = Math.min(Math.max(value, 0), 100);\n\n  return (\n    <div\n      {...props}\n      role=\"progressbar\"\n      aria-valuemin={0}\n      aria-valuemax={100}\n      aria-valuenow={Math.round(amount)}\n      className={cn(\"relative grid size-28 place-items-center\", className)}\n    >\n      <svg viewBox=\"0 0 100 100\" fill=\"none\" aria-hidden=\"true\" className=\"absolute inset-0 -rotate-90\">\n        <circle cx=\"50\" cy=\"50\" r=\"44\" strokeWidth=\"8\" className=\"stroke-border\" />\n        <motion.circle\n          cx=\"50\"\n          cy=\"50\"\n          r=\"44\"\n          strokeWidth=\"8\"\n          strokeLinecap=\"round\"\n          className=\"stroke-core\"\n          initial={false}\n          animate={{ pathLength: amount / 100, opacity: amount === 0 ? 0 : 1 }}\n          transition={transition}\n        />\n      </svg>\n      {children}\n    </div>\n  );\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "color-core": "var(--core)"
+    },
+    "light": {
+      "core": "oklch(0.55 0.21 260)"
+    },
+    "dark": {
+      "core": "oklch(0.55 0.21 260)"
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "plan-picker",
+  "type": "registry:component",
+  "title": "Plan picker",
+  "description": "Subscription plans with monthly and yearly prices in any currency.",
+  "dependencies": [],
+  "registryDependencies": [
+    "utils",
+    "https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/badge.json",
+    "https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/button.json",
+    "https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/segmented-control.json"
+  ],
+  "files": [
+    {
+      "path": "components/nuklo/plan-picker/index.ts",
+      "type": "registry:component",
+      "target": "components/nuklo/plan-picker/index.ts",
+      "content": "export { PlanPicker, type BillingCycle, type PlanOption, type PlanPickerLabels, type PlanPickerProps } from \"./plan-picker\";\n"
+    },
+    {
+      "path": "components/nuklo/plan-picker/plan-picker.tsx",
+      "type": "registry:component",
+      "target": "components/nuklo/plan-picker/plan-picker.tsx",
+      "content": "\"use client\";\n\nimport { useState, type ComponentPropsWithoutRef } from \"react\";\nimport { cn } from \"@/lib/utils\";\nimport { Badge } from \"@/components/nuklo/badge\";\nimport { Button } from \"@/components/nuklo/button\";\nimport { SegmentedControl } from \"@/components/nuklo/segmented-control\";\n\nexport type BillingCycle = \"monthly\" | \"yearly\";\n\nexport interface PlanOption {\n  id: string;\n  name: string;\n  description: string;\n  /** Price per month when paid monthly. */\n  monthly: number;\n  /** Price per month when paid yearly. */\n  yearly: number;\n  features: readonly string[];\n  /** Marks the plan most people should take. */\n  recommended?: boolean;\n}\n\nexport interface PlanPickerLabels {\n  cycle: string;\n  monthly: string;\n  yearly: string;\n  perMonth: string;\n  current: string;\n  recommended: string;\n  choose: (plan: string) => string;\n}\n\nconst defaultLabels: PlanPickerLabels = {\n  cycle: \"Billing\",\n  monthly: \"Monthly\",\n  yearly: \"Yearly\",\n  perMonth: \"per month\",\n  current: \"Current plan\",\n  recommended: \"Recommended\",\n  choose: (plan) => `Choose ${plan}`,\n};\n\nexport interface PlanPickerProps extends Omit<ComponentPropsWithoutRef<\"div\">, \"onSelect\" | \"children\"> {\n  plans: readonly PlanOption[];\n  currentPlan?: string;\n  /** Plan being saved. Its button shows the loading state. */\n  pendingPlan?: string;\n  onSelect: (planId: string, cycle: BillingCycle) => void;\n  defaultCycle?: BillingCycle;\n  /** Currency code, such as `USD` or `DOP`. */\n  currency?: string;\n  locale?: string;\n  labels?: Partial<PlanPickerLabels>;\n}\n\nexport function PlanPicker({\n  plans,\n  currentPlan,\n  pendingPlan,\n  onSelect,\n  defaultCycle = \"monthly\",\n  currency = \"USD\",\n  locale = \"en-US\",\n  labels,\n  className,\n  ...props\n}: PlanPickerProps) {\n  const [cycle, setCycle] = useState<BillingCycle>(defaultCycle);\n  const text = { ...defaultLabels, ...labels };\n  const price = new Intl.NumberFormat(locale, { style: \"currency\", currency, minimumFractionDigits: 0, maximumFractionDigits: 2 });\n\n  return (\n    <div {...props} className={cn(\"@container w-full\", className)}>\n      <SegmentedControl\n        aria-label={text.cycle}\n        value={cycle}\n        onValueChange={(next) => setCycle(next === \"yearly\" ? \"yearly\" : \"monthly\")}\n        options={[\n          { value: \"monthly\", label: text.monthly },\n          { value: \"yearly\", label: text.yearly },\n        ]}\n      />\n      <ul className=\"mt-5 grid gap-3 @2xl:grid-flow-col @2xl:auto-cols-fr\">\n        {plans.map((plan) => {\n          const current = plan.id === currentPlan;\n          return (\n            <li\n              key={plan.id}\n              className={cn(\n                \"flex flex-col rounded-xl border bg-card p-6 text-sm text-card-foreground\",\n                plan.recommended ? \"border-core shadow-md\" : \"border-border shadow-xs\",\n              )}\n            >\n              <div className=\"flex min-h-6 items-center justify-between gap-2\">\n                <h3 className=\"text-base font-medium\">{plan.name}</h3>\n                {plan.recommended && <Badge variant=\"accent\">{text.recommended}</Badge>}\n              </div>\n              <p className=\"mt-1 text-pretty text-muted-foreground @2xl:min-h-12\">{plan.description}</p>\n              <p aria-live=\"polite\" className=\"mt-6 flex items-baseline gap-2\">\n                <span className=\"text-3xl tracking-tight tabular-nums\">{price.format(plan[cycle])}</span>\n                <span className=\"text-muted-foreground\">{text.perMonth}</span>\n              </p>\n              <ul className=\"my-6 grid gap-2.5\">\n                {plan.features.map((feature) => (\n                  <li key={feature} className=\"flex gap-2.5\">\n                    <svg viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\" className=\"mt-0.5 size-4 shrink-0 text-accent-foreground\">\n                      <path d=\"m3.5 8.5 3 3 6-7\" stroke=\"currentColor\" strokeWidth=\"1.5\" strokeLinecap=\"round\" strokeLinejoin=\"round\" />\n                    </svg>\n                    {feature}\n                  </li>\n                ))}\n              </ul>\n              <Button\n                variant={plan.recommended ? \"primary\" : \"outline\"}\n                disabled={current}\n                loading={plan.id === pendingPlan}\n                onClick={() => onSelect(plan.id, cycle)}\n                className=\"mt-auto w-full\"\n              >\n                {current ? text.current : text.choose(plan.name)}\n              </Button>\n            </li>\n          );\n        })}\n      </ul>\n    </div>\n  );\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "color-core": "var(--core)"
+    },
+    "light": {
+      "core": "oklch(0.55 0.21 260)"
+    },
+    "dark": {
+      "core": "oklch(0.55 0.21 260)"
+    }
+  }
+}

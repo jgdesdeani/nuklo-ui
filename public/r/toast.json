@@ -1,0 +1,45 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "toast",
+  "type": "registry:component",
+  "title": "Toast",
+  "description": "Short confirmations that stack, pause on hover and can offer an undo.",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/motion-presets.json"
+  ],
+  "files": [
+    {
+      "path": "components/nuklo/toast/index.ts",
+      "type": "registry:component",
+      "target": "components/nuklo/toast/index.ts",
+      "content": "export { useToast, ToastProvider, type ToastOptions, type ToastProviderProps } from \"./toast\";\n"
+    },
+    {
+      "path": "components/nuklo/toast/toast.tsx",
+      "type": "registry:component",
+      "target": "components/nuklo/toast/toast.tsx",
+      "content": "\"use client\";\n\nimport { createContext, useCallback, useContext, useEffect, useRef, useState, type ComponentPropsWithoutRef, type ReactNode, type Ref } from \"react\";\nimport { AnimatePresence, motion, useReducedMotion } from \"motion/react\";\nimport { pickTransition } from \"@/lib/motion-presets\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface ToastOptions {\n  title: string;\n  description?: ReactNode;\n  tone?: \"neutral\" | \"success\" | \"error\";\n  action?: { label: string; onClick: () => void };\n  /** Milliseconds on screen. `Infinity` keeps it until it is closed. */\n  duration?: number;\n}\n\ninterface ToastEntry extends ToastOptions {\n  id: number;\n}\n\nconst ToastContext = createContext<((options: ToastOptions) => void) | null>(null);\n\n/** Returns a function that shows a toast. */\nexport function useToast() {\n  const show = useContext(ToastContext);\n  if (!show) throw new Error(\"useToast needs a ToastProvider above it\");\n  return show;\n}\n\nexport interface ToastProviderProps extends ComponentPropsWithoutRef<\"ol\"> {\n  /** How many show at once. Older ones leave first. */\n  limit?: number;\n  closeLabel?: string;\n}\n\n/** Place it once, near the root of the app. */\nexport function ToastProvider({ limit = 3, closeLabel = \"Dismiss\", className, children, ...props }: ToastProviderProps) {\n  const nextId = useRef(0);\n  const [toasts, setToasts] = useState<readonly ToastEntry[]>([]);\n\n  const show = useCallback(\n    (options: ToastOptions) => {\n      nextId.current += 1;\n      const entry = { ...options, id: nextId.current };\n      setToasts((current) => [...current, entry].slice(-limit));\n    },\n    [limit],\n  );\n  const dismiss = useCallback((id: number) => setToasts((current) => current.filter((toast) => toast.id !== id)), []);\n\n  return (\n    <ToastContext value={show}>\n      {children}\n      <ol\n        aria-label=\"Notifications\"\n        {...props}\n        aria-live=\"polite\"\n        className={cn(\"pointer-events-none fixed right-4 bottom-4 z-50 grid w-[calc(100%-2rem)] max-w-sm gap-2\", className)}\n      >\n        <AnimatePresence initial={false} mode=\"popLayout\">\n          {toasts.map((toast) => (\n            <Toast key={toast.id} toast={toast} closeLabel={closeLabel} onDismiss={dismiss} />\n          ))}\n        </AnimatePresence>\n      </ol>\n    </ToastContext>\n  );\n}\n\ninterface ToastProps {\n  toast: ToastEntry;\n  closeLabel: string;\n  onDismiss: (id: number) => void;\n  ref?: Ref<HTMLLIElement>;\n}\n\nconst marks = {\n  success: { path: \"m5 8.5 2 2 4-5\", className: \"bg-success text-success-foreground\" },\n  error: { path: \"M8 4.5v4m0 2.75v.01\", className: \"bg-destructive text-destructive-foreground\" },\n};\n\nfunction Toast({ toast, closeLabel, onDismiss, ref }: ToastProps) {\n  const { id, title, description, tone = \"neutral\", action, duration = 5000 } = toast;\n  const transition = pickTransition(\"settle\", useReducedMotion());\n  const [paused, setPaused] = useState(false);\n  const mark = tone === \"neutral\" ? null : marks[tone];\n\n  useEffect(() => {\n    if (paused || !Number.isFinite(duration)) return;\n    const timer = setTimeout(() => onDismiss(id), duration);\n    return () => clearTimeout(timer);\n  }, [paused, duration, id, onDismiss]);\n\n  return (\n    <motion.li\n      ref={ref}\n      layout\n      initial={{ opacity: 0, y: 24, scale: 0.96 }}\n      animate={{ opacity: 1, y: 0, scale: 1 }}\n      exit={{ opacity: 0, scale: 0.96 }}\n      transition={transition}\n      onPointerEnter={() => setPaused(true)}\n      onPointerLeave={() => setPaused(false)}\n      onFocus={() => setPaused(true)}\n      onBlur={() => setPaused(false)}\n      className=\"pointer-events-auto flex items-start gap-3 rounded-xl border border-border bg-card p-4 text-sm text-card-foreground shadow-lg\"\n    >\n      {mark && (\n        <span aria-hidden=\"true\" className={cn(\"grid size-5 shrink-0 place-items-center rounded-full\", mark.className)}>\n          <svg viewBox=\"0 0 16 16\" fill=\"none\" className=\"size-4\">\n            <path d={mark.path} stroke=\"currentColor\" strokeWidth=\"1.5\" strokeLinecap=\"round\" strokeLinejoin=\"round\" />\n          </svg>\n        </span>\n      )}\n      <div className=\"min-w-0 flex-1\">\n        <p className=\"font-medium\">{title}</p>\n        {description && <div className=\"mt-0.5 text-muted-foreground\">{description}</div>}\n      </div>\n      {action && (\n        <button\n          type=\"button\"\n          onClick={() => {\n            action.onClick();\n            onDismiss(id);\n          }}\n          className=\"rounded-sm font-medium text-accent-foreground outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring\"\n        >\n          {action.label}\n        </button>\n      )}\n      <button\n        type=\"button\"\n        aria-label={closeLabel}\n        onClick={() => onDismiss(id)}\n        className=\"-m-1 grid size-7 shrink-0 place-items-center rounded-md text-muted-foreground outline-none hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring\"\n      >\n        <svg viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\" className=\"size-3.5\">\n          <path d=\"m4 4 8 8m0-8-8 8\" stroke=\"currentColor\" strokeWidth=\"1.5\" strokeLinecap=\"round\" />\n        </svg>\n      </button>\n    </motion.li>\n  );\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "color-destructive-foreground": "var(--destructive-foreground)",
+      "color-success": "var(--success)",
+      "color-success-foreground": "var(--success-foreground)"
+    },
+    "light": {
+      "destructive-foreground": "oklch(1 0 0)",
+      "success": "oklch(0.96 0.035 155)",
+      "success-foreground": "oklch(0.43 0.11 155)"
+    },
+    "dark": {
+      "destructive-foreground": "oklch(0.18 0 0)",
+      "success": "oklch(0.29 0.05 158)",
+      "success-foreground": "oklch(0.86 0.12 155)"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "select",
+  "type": "registry:component",
+  "title": "Select",
+  "description": "One choice from a menu, with typing to find an option.",
+  "dependencies": [
+    "@radix-ui/react-select"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "components/nuklo/select/index.ts",
+      "type": "registry:component",
+      "target": "components/nuklo/select/index.ts",
+      "content": "export { Select, type SelectOption, type SelectProps } from \"./select\";\n"
+    },
+    {
+      "path": "components/nuklo/select/select.tsx",
+      "type": "registry:component",
+      "target": "components/nuklo/select/select.tsx",
+      "content": "\"use client\";\n\nimport type { ComponentPropsWithoutRef, ReactNode } from \"react\";\nimport * as RadixSelect from \"@radix-ui/react-select\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface SelectOption {\n  value: string;\n  label: string;\n  description?: ReactNode;\n  disabled?: boolean;\n}\n\nexport interface SelectProps\n  extends Omit<ComponentPropsWithoutRef<typeof RadixSelect.Trigger>, \"value\" | \"defaultValue\" | \"children\" | \"asChild\" | \"name\"> {\n  options: readonly SelectOption[];\n  value?: string;\n  defaultValue?: string;\n  onValueChange?: (value: string) => void;\n  placeholder?: string;\n  /** Sends the value with the form around it. */\n  name?: string;\n  required?: boolean;\n}\n\n/** Label it with `aria-label` or a `label` that points to its `id`. */\nexport function Select({\n  options,\n  value,\n  defaultValue,\n  onValueChange,\n  placeholder = \"Select\",\n  name,\n  required,\n  disabled,\n  className,\n  ...props\n}: SelectProps) {\n  return (\n    <RadixSelect.Root\n      value={value}\n      defaultValue={defaultValue}\n      onValueChange={onValueChange}\n      name={name}\n      required={required}\n      disabled={disabled}\n    >\n      <RadixSelect.Trigger\n        {...props}\n        className={cn(\n          \"flex h-9 w-full min-w-0 items-center justify-between gap-2 rounded-md border border-input bg-card px-3 text-sm text-card-foreground shadow-xs\",\n          \"outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring data-placeholder:text-muted-foreground\",\n          \"aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive disabled:cursor-not-allowed disabled:opacity-50\",\n          className,\n        )}\n      >\n        <span className=\"truncate\">\n          <RadixSelect.Value placeholder={placeholder} />\n        </span>\n        <RadixSelect.Icon className=\"shrink-0 text-muted-foreground\">\n          <svg viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\" className=\"size-4\">\n            <path d=\"m5 6.5 3 3 3-3\" stroke=\"currentColor\" strokeWidth=\"1.5\" strokeLinecap=\"round\" strokeLinejoin=\"round\" />\n          </svg>\n        </RadixSelect.Icon>\n      </RadixSelect.Trigger>\n      <RadixSelect.Portal>\n        <RadixSelect.Content\n          position=\"popper\"\n          sideOffset={6}\n          collisionPadding={8}\n          className={cn(\n            \"z-50 max-h-(--radix-select-content-available-height) min-w-(--radix-select-trigger-width) origin-(--radix-select-content-transform-origin) overflow-hidden rounded-xl border border-border bg-card text-sm text-card-foreground shadow-lg\",\n            \"transition-[opacity,scale] duration-150 starting:scale-96 starting:opacity-0 motion-reduce:transition-none\",\n          )}\n        >\n          <RadixSelect.Viewport className=\"p-1.5\">\n            {options.map((option) => (\n              <RadixSelect.Item\n                key={option.value}\n                value={option.value}\n                disabled={option.disabled}\n                className=\"relative cursor-default rounded-md py-2 pr-9 pl-2.5 outline-none select-none data-disabled:opacity-50 data-highlighted:bg-secondary\"\n              >\n                <RadixSelect.ItemText>{option.label}</RadixSelect.ItemText>\n                {option.description && <span className=\"block text-muted-foreground\">{option.description}</span>}\n                <RadixSelect.ItemIndicator className=\"absolute top-2.5 right-2.5 text-accent-foreground\">\n                  <svg viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\" className=\"size-4\">\n                    <path d=\"m3.5 8.5 3 3 6-7\" stroke=\"currentColor\" strokeWidth=\"1.5\" strokeLinecap=\"round\" strokeLinejoin=\"round\" />\n                  </svg>\n                </RadixSelect.ItemIndicator>\n              </RadixSelect.Item>\n            ))}\n          </RadixSelect.Viewport>\n        </RadixSelect.Content>\n      </RadixSelect.Portal>\n    </RadixSelect.Root>\n  );\n}\n"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+# dependencies
+/node_modules
+.pnp*
+.yarn/*
+
+# next.js / build
+/.next/
+/out/
+/build
+*.tsbuildinfo
+next-env.d.ts
+
+# testing
+/coverage
+
+# Pro components are sold separately and never published here
+/src/registry/pro/
+/src/app/pro/
+/tests/pro.test.ts
+
+# secrets: only the empty example is allowed
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.jks
+id_rsa*
+id_ed25519*
+credentials*.json
+service-account*.json
+.npmrc
+.netrc
+
+# local tools
+.vercel
+.supabase
+.vscode/*
+!.vscode/extensions.json
+.idea
+
+# temporary files
+*.log
+*.tmp
+*.bak
+*.swp
+.DS_Store
+Thumbs.db
+tmp/

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "usage-meter",
+  "type": "registry:component",
+  "title": "Usage meter",
+  "description": "How much of a plan's allowance is used, with a warning before the limit.",
+  "dependencies": [],
+  "registryDependencies": [
+    "utils",
+    "https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/badge.json",
+    "https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/progress.json"
+  ],
+  "files": [
+    {
+      "path": "components/nuklo/usage-meter/index.ts",
+      "type": "registry:component",
+      "target": "components/nuklo/usage-meter/index.ts",
+      "content": "export { UsageMeter, type UsageMeterProps } from \"./usage-meter\";\n"
+    },
+    {
+      "path": "components/nuklo/usage-meter/usage-meter.tsx",
+      "type": "registry:component",
+      "target": "components/nuklo/usage-meter/usage-meter.tsx",
+      "content": "import { useId, type ComponentPropsWithoutRef, type ReactNode } from \"react\";\nimport { cn } from \"@/lib/utils\";\nimport { Badge } from \"@/components/nuklo/badge\";\nimport { Progress } from \"@/components/nuklo/progress\";\n\nexport interface UsageMeterProps extends Omit<ComponentPropsWithoutRef<\"div\">, \"children\"> {\n  label: ReactNode;\n  used: number;\n  limit: number;\n  /** Writes both numbers, for example with a unit. */\n  format?: (value: number) => string;\n  /** Share of the limit, from 0 to 1, where the warning starts. */\n  warnAt?: number;\n  warningLabel?: string;\n  fullLabel?: string;\n  /** Text between the two numbers. */\n  ofLabel?: string;\n  /** When the allowance resets, or how to get more. */\n  note?: ReactNode;\n}\n\nconst defaultFormat = (value: number) => value.toLocaleString(\"en-US\");\n\nexport function UsageMeter({\n  label,\n  used,\n  limit,\n  format = defaultFormat,\n  warnAt = 0.8,\n  warningLabel = \"Almost full\",\n  fullLabel = \"Limit reached\",\n  ofLabel = \"of\",\n  note,\n  className,\n  ...props\n}: UsageMeterProps) {\n  const labelId = useId();\n  const state = used >= limit ? \"full\" : used >= limit * warnAt ? \"warning\" : \"ok\";\n  const amount = `${format(used)} ${ofLabel} ${format(limit)}`;\n\n  return (\n    <div {...props} className={cn(\"w-full text-sm\", className)}>\n      <div className=\"flex min-h-6 flex-wrap items-center gap-x-2 gap-y-1\">\n        <span id={labelId} className=\"font-medium\">{label}</span>\n        {state !== \"ok\" && (\n          <Badge variant={state === \"full\" ? \"destructive\" : \"warning\"}>{state === \"full\" ? fullLabel : warningLabel}</Badge>\n        )}\n        <span className=\"ml-auto whitespace-nowrap text-muted-foreground tabular-nums\">{amount}</span>\n      </div>\n      <Progress\n        aria-labelledby={labelId}\n        aria-valuetext={amount}\n        value={used}\n        max={limit}\n        tone={state === \"full\" ? \"destructive\" : state === \"warning\" ? \"warning\" : \"core\"}\n        className=\"mt-2\"\n      />\n      {note && <div className=\"mt-2 text-muted-foreground\">{note}</div>}\n    </div>\n  );\n}\n"
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+@theme inline {
+  --font-sans: var(--font-text);
+  --font-mono: var(--font-code);
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    @apply bg-background font-sans text-sm text-foreground;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  ::selection {
+    background: color-mix(in oklch, var(--core) 25%, transparent);
+  }
+}
+
+@layer components {
+  /* Light from below that takes the current accent. */
+  .core-glow {
+    background-image:
+      radial-gradient(60% 55% at 50% 100%, color-mix(in oklch, var(--core) 26%, transparent), transparent),
+      radial-gradient(45% 45% at 0% 0%, color-mix(in oklch, var(--core) 9%, transparent), transparent);
+  }
+
+  .code-block .shiki {
+    background-color: transparent !important;
+    outline: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* The theme can come from the system or from a class, so both are covered. */
+.show-in-dark,
+:root.light .show-in-dark {
+  display: none;
+}
+
+:root.dark .show-in-dark {
+  display: block;
+}
+
+:root.dark .show-in-light {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) .show-in-dark {
+    display: block;
+  }
+
+  :root:not(.light) .show-in-light {
+    display: none;
+  }
+}

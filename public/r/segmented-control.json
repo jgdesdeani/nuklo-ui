@@ -1,0 +1,40 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "segmented-control",
+  "type": "registry:component",
+  "title": "Segmented control",
+  "description": "Two to five options in a row, with a marker that slides to the choice.",
+  "dependencies": [
+    "@radix-ui/react-radio-group",
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/motion-presets.json"
+  ],
+  "files": [
+    {
+      "path": "components/nuklo/segmented-control/index.ts",
+      "type": "registry:component",
+      "target": "components/nuklo/segmented-control/index.ts",
+      "content": "export { SegmentedControl, type SegmentedControlProps, type SegmentedOption } from \"./segmented-control\";\n"
+    },
+    {
+      "path": "components/nuklo/segmented-control/segmented-control.tsx",
+      "type": "registry:component",
+      "target": "components/nuklo/segmented-control/segmented-control.tsx",
+      "content": "\"use client\";\n\nimport { useId, useState, type ComponentPropsWithoutRef, type ReactNode } from \"react\";\nimport * as RadioGroup from \"@radix-ui/react-radio-group\";\nimport { motion, useReducedMotion } from \"motion/react\";\nimport { pickTransition } from \"@/lib/motion-presets\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface SegmentedOption {\n  value: string;\n  label: ReactNode;\n}\n\nexport interface SegmentedControlProps\n  extends Omit<ComponentPropsWithoutRef<typeof RadioGroup.Root>, \"children\" | \"asChild\"> {\n  options: readonly SegmentedOption[];\n}\n\n/** Label the group with `aria-label` or `aria-labelledby`. */\nexport function SegmentedControl({\n  options,\n  value,\n  defaultValue,\n  onValueChange,\n  className,\n  ...props\n}: SegmentedControlProps) {\n  const id = useId();\n  const transition = pickTransition(\"settle\", useReducedMotion());\n  const [internalValue, setInternalValue] = useState(defaultValue ?? options[0]?.value ?? null);\n  const selected = value === undefined ? internalValue : value;\n\n  function handleValueChange(next: string) {\n    setInternalValue(next);\n    onValueChange?.(next);\n  }\n\n  return (\n    <RadioGroup.Root\n      orientation=\"horizontal\"\n      {...props}\n      value={selected}\n      onValueChange={handleValueChange}\n      className={cn(\"inline-flex rounded-lg bg-secondary p-0.5\", className)}\n    >\n      {options.map((option) => (\n        <RadioGroup.Item\n          key={option.value}\n          value={option.value}\n          className={cn(\n            \"relative h-8 shrink-0 rounded-md px-3 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring\",\n            selected === option.value ? \"text-foreground\" : \"text-muted-foreground hover:text-foreground\",\n          )}\n        >\n          {selected === option.value && (\n            <motion.span layoutId={id} transition={transition} className=\"absolute inset-0 rounded-md bg-raised shadow-sm\" />\n          )}\n          <span className=\"relative inline-flex items-center gap-1.5\">{option.label}</span>\n        </RadioGroup.Item>\n      ))}\n    </RadioGroup.Root>\n  );\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "color-raised": "var(--raised)"
+    },
+    "light": {
+      "raised": "oklch(1 0 0)"
+    },
+    "dark": {
+      "raised": "oklch(0.33 0 0)"
+    }
+  }
+}

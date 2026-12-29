@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "date-picker",
+  "type": "registry:component",
+  "title": "Date picker",
+  "description": "Date field that opens a calendar, in any language.",
+  "dependencies": [],
+  "registryDependencies": [
+    "utils",
+    "https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/calendar.json",
+    "https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/popover.json"
+  ],
+  "files": [
+    {
+      "path": "components/nuklo/date-picker/date-picker.tsx",
+      "type": "registry:component",
+      "target": "components/nuklo/date-picker/date-picker.tsx",
+      "content": "\"use client\";\n\nimport { useState, type ComponentPropsWithoutRef } from \"react\";\nimport { cn } from \"@/lib/utils\";\nimport { Calendar } from \"@/components/nuklo/calendar\";\nimport { Popover } from \"@/components/nuklo/popover\";\n\nexport interface DatePickerProps extends Omit<ComponentPropsWithoutRef<\"button\">, \"value\" | \"defaultValue\" | \"children\" | \"type\"> {\n  /** Selected day as `YYYY-MM-DD`. */\n  value?: string;\n  defaultValue?: string;\n  onValueChange?: (value: string) => void;\n  placeholder?: string;\n  locale?: string;\n  /** 0 is Sunday, 1 is Monday. */\n  weekStartsOn?: 0 | 1;\n  calendarLabel?: string;\n}\n\nexport function DatePicker({\n  value,\n  defaultValue,\n  onValueChange,\n  placeholder = \"Pick a date\",\n  locale = \"en-US\",\n  weekStartsOn = 1,\n  calendarLabel = \"Calendar\",\n  className,\n  ...props\n}: DatePickerProps) {\n  const [open, setOpen] = useState(false);\n  const [internalValue, setInternalValue] = useState(defaultValue);\n  const [month, setMonth] = useState(\"\");\n  const selected = value ?? internalValue;\n\n  function handleOpenChange(next: boolean) {\n    if (next) setMonth((selected ?? new Date().toISOString()).slice(0, 7));\n    setOpen(next);\n  }\n\n  function handleValueChange(next: string) {\n    setInternalValue(next);\n    onValueChange?.(next);\n    setOpen(false);\n  }\n\n  return (\n    <Popover\n      open={open}\n      onOpenChange={handleOpenChange}\n      aria-label={calendarLabel}\n      className=\"w-auto p-0\"\n      trigger={\n        <button\n          {...props}\n          type=\"button\"\n          className={cn(\n            \"flex h-9 w-full min-w-0 items-center justify-between gap-2 rounded-md border border-input bg-card px-3 text-sm text-card-foreground shadow-xs\",\n            \"outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring\",\n            \"aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive disabled:cursor-not-allowed disabled:opacity-50\",\n            className,\n          )}\n        >\n          <span className={cn(\"truncate\", !selected && \"text-muted-foreground\")}>\n            {selected\n              ? new Intl.DateTimeFormat(locale, { dateStyle: \"medium\", timeZone: \"UTC\" }).format(Date.parse(selected))\n              : placeholder}\n          </span>\n          <svg viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\" className=\"size-4 shrink-0 text-muted-foreground\">\n            <path d=\"M2.75 6.5h10.5M5.5 2v2.5m5-2.5v2.5M4 3.25h8c.7 0 1.25.55 1.25 1.25V12c0 .7-.55 1.25-1.25 1.25H4c-.7 0-1.25-.55-1.25-1.25V4.5c0-.7.55-1.25 1.25-1.25Z\" stroke=\"currentColor\" strokeWidth=\"1.25\" strokeLinecap=\"round\" strokeLinejoin=\"round\" />\n          </svg>\n        </button>\n      }\n    >\n      <Calendar\n        defaultMonth={month}\n        value={selected}\n        onValueChange={handleValueChange}\n        locale={locale}\n        weekStartsOn={weekStartsOn}\n        className=\"border-0 bg-transparent shadow-none\"\n      />\n    </Popover>\n  );\n}\n"
+    },
+    {
+      "path": "components/nuklo/date-picker/index.ts",
+      "type": "registry:component",
+      "target": "components/nuklo/date-picker/index.ts",
+      "content": "export { DatePicker, type DatePickerProps } from \"./date-picker\";\n"
+    }
+  ]
+}

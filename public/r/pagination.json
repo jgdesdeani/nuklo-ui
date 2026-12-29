@@ -1,0 +1,36 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "pagination",
+  "type": "registry:component",
+  "title": "Pagination",
+  "description": "Moves through pages without the buttons shifting.",
+  "dependencies": [],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "components/nuklo/pagination/index.ts",
+      "type": "registry:component",
+      "target": "components/nuklo/pagination/index.ts",
+      "content": "export { Pagination, type PaginationProps } from \"./pagination\";\n"
+    },
+    {
+      "path": "components/nuklo/pagination/pagination.tsx",
+      "type": "registry:component",
+      "target": "components/nuklo/pagination/pagination.tsx",
+      "content": "\"use client\";\n\nimport type { ComponentPropsWithoutRef } from \"react\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface PaginationProps extends Omit<ComponentPropsWithoutRef<\"nav\">, \"children\"> {\n  /** Current page, starting at 1. */\n  page: number;\n  pageCount: number;\n  onPageChange: (page: number) => void;\n  previousLabel?: string;\n  nextLabel?: string;\n  /** Accessible name of each page button. */\n  pageLabel?: (page: number) => string;\n}\n\nconst buttonClass =\n  \"grid h-9 min-w-9 place-items-center rounded-md px-2 text-sm tabular-nums outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40\";\n\nexport function Pagination({\n  page,\n  pageCount,\n  onPageChange,\n  previousLabel = \"Previous page\",\n  nextLabel = \"Next page\",\n  pageLabel = (number) => `Page ${number}`,\n  className,\n  ...props\n}: PaginationProps) {\n  return (\n    <nav aria-label=\"Pagination\" {...props} className={cn(\"flex items-center gap-1\", className)}>\n      <button type=\"button\" aria-label={previousLabel} disabled={page <= 1} onClick={() => onPageChange(page - 1)} className={buttonClass}>\n        <Arrow path=\"M10 4 6 8l4 4\" />\n      </button>\n      {pagesToShow(page, pageCount).map((item, index) =>\n        item === null ? (\n          <span key={`gap-${index}`} aria-hidden=\"true\" className=\"w-7 text-center text-muted-foreground\">…</span>\n        ) : (\n          <button\n            key={item}\n            type=\"button\"\n            aria-label={pageLabel(item)}\n            aria-current={item === page ? \"page\" : undefined}\n            onClick={() => onPageChange(item)}\n            className={cn(buttonClass, item === page ? \"border border-border bg-raised font-medium shadow-xs\" : \"text-muted-foreground\")}\n          >\n            {item}\n          </button>\n        ),\n      )}\n      <button type=\"button\" aria-label={nextLabel} disabled={page >= pageCount} onClick={() => onPageChange(page + 1)} className={buttonClass}>\n        <Arrow path=\"m6 4 4 4-4 4\" />\n      </button>\n    </nav>\n  );\n}\n\nfunction Arrow({ path }: { path: string }) {\n  return (\n    <svg viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\" className=\"size-4\">\n      <path d={path} stroke=\"currentColor\" strokeWidth=\"1.5\" strokeLinecap=\"round\" strokeLinejoin=\"round\" />\n    </svg>\n  );\n}\n\n/** Always seven slots or fewer, so the buttons do not move. `null` is a gap. */\nfunction pagesToShow(page: number, count: number): (number | null)[] {\n  if (count <= 7) return Array.from({ length: count }, (_, index) => index + 1);\n  if (page <= 4) return [1, 2, 3, 4, 5, null, count];\n  if (page >= count - 3) return [1, null, count - 4, count - 3, count - 2, count - 1, count];\n  return [1, null, page - 1, page, page + 1, null, count];\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "color-raised": "var(--raised)"
+    },
+    "light": {
+      "raised": "oklch(1 0 0)"
+    },
+    "dark": {
+      "raised": "oklch(0.33 0 0)"
+    }
+  }
+}

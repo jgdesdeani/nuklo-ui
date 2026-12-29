@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "textarea",
+  "type": "registry:component",
+  "title": "Textarea",
+  "description": "Longer text in a field that grows as you write.",
+  "dependencies": [],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "components/nuklo/textarea/index.ts",
+      "type": "registry:component",
+      "target": "components/nuklo/textarea/index.ts",
+      "content": "export { Textarea, type TextareaProps } from \"./textarea\";\n"
+    },
+    {
+      "path": "components/nuklo/textarea/textarea.tsx",
+      "type": "registry:component",
+      "target": "components/nuklo/textarea/textarea.tsx",
+      "content": "import type { ComponentPropsWithoutRef, Ref } from \"react\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface TextareaProps extends ComponentPropsWithoutRef<\"textarea\"> {\n  ref?: Ref<HTMLTextAreaElement>;\n}\n\n/** Grows with its text where the browser supports it. Set `aria-invalid` to show the error state. */\nexport function Textarea({ className, ...props }: TextareaProps) {\n  return (\n    <textarea\n      {...props}\n      className={cn(\n        \"field-sizing-content max-h-80 min-h-24 w-full min-w-0 resize-y rounded-md border border-input bg-card px-3 py-2 text-[1rem] text-card-foreground shadow-xs sm:text-sm\",\n        \"transition-colors placeholder:text-muted-foreground motion-reduce:transition-none\",\n        \"outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring\",\n        \"aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive\",\n        \"disabled:cursor-not-allowed disabled:opacity-50\",\n        className,\n      )}\n    />\n  );\n}\n"
+    }
+  ]
+}

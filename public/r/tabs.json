@@ -1,0 +1,40 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tabs",
+  "type": "registry:component",
+  "title": "Tabs",
+  "description": "Switches between related views with a sliding marker.",
+  "dependencies": [
+    "@radix-ui/react-tabs",
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/motion-presets.json"
+  ],
+  "files": [
+    {
+      "path": "components/nuklo/tabs/index.ts",
+      "type": "registry:component",
+      "target": "components/nuklo/tabs/index.ts",
+      "content": "export { Tabs, type TabItem, type TabsProps } from \"./tabs\";\n"
+    },
+    {
+      "path": "components/nuklo/tabs/tabs.tsx",
+      "type": "registry:component",
+      "target": "components/nuklo/tabs/tabs.tsx",
+      "content": "\"use client\";\n\nimport { useId, useState, type ComponentPropsWithoutRef, type ReactNode } from \"react\";\nimport * as RadixTabs from \"@radix-ui/react-tabs\";\nimport { motion, useReducedMotion } from \"motion/react\";\nimport { pickTransition } from \"@/lib/motion-presets\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface TabItem {\n  value: string;\n  label: ReactNode;\n  content: ReactNode;\n  disabled?: boolean;\n}\n\nexport interface TabsProps extends Omit<ComponentPropsWithoutRef<typeof RadixTabs.Root>, \"children\" | \"asChild\"> {\n  items: readonly TabItem[];\n  /** Accessible name of the row of tabs. */\n  label: string;\n}\n\nexport function Tabs({ items, label, value, defaultValue, onValueChange, className, ...props }: TabsProps) {\n  const id = useId();\n  const transition = pickTransition(\"settle\", useReducedMotion());\n  const [internalValue, setInternalValue] = useState(defaultValue ?? items[0]?.value);\n  const selected = value ?? internalValue;\n\n  function handleValueChange(next: string) {\n    setInternalValue(next);\n    onValueChange?.(next);\n  }\n\n  return (\n    <RadixTabs.Root {...props} value={selected} onValueChange={handleValueChange} className={cn(\"w-full text-sm\", className)}>\n      <RadixTabs.List aria-label={label} className=\"flex gap-5 overflow-x-auto border-b border-border\">\n        {items.map((item) => (\n          <RadixTabs.Trigger\n            key={item.value}\n            value={item.value}\n            disabled={item.disabled}\n            className={cn(\n              \"relative shrink-0 rounded-sm py-2.5 font-medium text-muted-foreground transition-colors outline-none hover:text-foreground motion-reduce:transition-none\",\n              \"focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:pointer-events-none disabled:opacity-50 data-[state=active]:text-foreground\",\n            )}\n          >\n            {item.label}\n            {selected === item.value && (\n              <motion.span layoutId={id} transition={transition} className=\"absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-core\" />\n            )}\n          </RadixTabs.Trigger>\n        ))}\n      </RadixTabs.List>\n      {items.map((item) => (\n        <RadixTabs.Content key={item.value} value={item.value} className=\"rounded-sm pt-4 outline-none focus-visible:ring-2 focus-visible:ring-ring\">\n          {item.content}\n        </RadixTabs.Content>\n      ))}\n    </RadixTabs.Root>\n  );\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "color-core": "var(--core)"
+    },
+    "light": {
+      "core": "oklch(0.55 0.21 260)"
+    },
+    "dark": {
+      "core": "oklch(0.55 0.21 260)"
+    }
+  }
+}

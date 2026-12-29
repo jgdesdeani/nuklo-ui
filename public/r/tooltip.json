@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tooltip",
+  "type": "registry:component",
+  "title": "Tooltip",
+  "description": "Short hint shown on hover and keyboard focus.",
+  "dependencies": [
+    "@radix-ui/react-tooltip"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "components/nuklo/tooltip/index.ts",
+      "type": "registry:component",
+      "target": "components/nuklo/tooltip/index.ts",
+      "content": "export { Tooltip, type TooltipProps } from \"./tooltip\";\n"
+    },
+    {
+      "path": "components/nuklo/tooltip/tooltip.tsx",
+      "type": "registry:component",
+      "target": "components/nuklo/tooltip/tooltip.tsx",
+      "content": "\"use client\";\n\nimport type { ComponentPropsWithoutRef, ReactNode } from \"react\";\nimport * as RadixTooltip from \"@radix-ui/react-tooltip\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface TooltipProps extends Omit<ComponentPropsWithoutRef<typeof RadixTooltip.Content>, \"content\"> {\n  content: ReactNode;\n  /** One focusable element, such as a button. */\n  children: ReactNode;\n  delay?: number;\n}\n\nexport function Tooltip({ content, children, delay = 300, sideOffset = 6, className, ...props }: TooltipProps) {\n  return (\n    <RadixTooltip.Provider delayDuration={delay}>\n      <RadixTooltip.Root>\n        <RadixTooltip.Trigger asChild>{children}</RadixTooltip.Trigger>\n        <RadixTooltip.Portal>\n          <RadixTooltip.Content\n            {...props}\n            sideOffset={sideOffset}\n            className={cn(\n              \"z-50 max-w-64 rounded-md bg-primary px-3 py-1.5 text-sm text-primary-foreground shadow-md\",\n              className,\n            )}\n          >\n            {content}\n          </RadixTooltip.Content>\n        </RadixTooltip.Portal>\n      </RadixTooltip.Root>\n    </RadixTooltip.Provider>\n  );\n}\n"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "switch",
+  "type": "registry:component",
+  "title": "Switch",
+  "description": "On and off control built on a native checkbox, so it submits with forms.",
+  "dependencies": [],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "components/nuklo/switch/index.ts",
+      "type": "registry:component",
+      "target": "components/nuklo/switch/index.ts",
+      "content": "export { Switch, type SwitchProps } from \"./switch\";\n"
+    },
+    {
+      "path": "components/nuklo/switch/switch.tsx",
+      "type": "registry:component",
+      "target": "components/nuklo/switch/switch.tsx",
+      "content": "import type { ComponentPropsWithoutRef, Ref } from \"react\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface SwitchProps extends Omit<ComponentPropsWithoutRef<\"input\">, \"type\" | \"role\" | \"size\"> {\n  ref?: Ref<HTMLInputElement>;\n}\n\n/** A native checkbox underneath, so it works in forms without JavaScript. */\nexport function Switch({ className, ...props }: SwitchProps) {\n  return (\n    <span className={cn(\"relative inline-flex h-6 w-10 shrink-0\", className)}>\n      <input\n        {...props}\n        type=\"checkbox\"\n        role=\"switch\"\n        className={cn(\n          \"peer size-full cursor-pointer appearance-none rounded-full bg-input transition-colors checked:bg-core motion-reduce:transition-none\",\n          \"outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background\",\n          \"disabled:cursor-not-allowed disabled:opacity-50\",\n        )}\n      />\n      <span\n        aria-hidden=\"true\"\n        className=\"pointer-events-none absolute top-1 left-1 size-4 rounded-full bg-core-foreground shadow-xs transition-[translate] duration-200 peer-checked:translate-x-4 motion-reduce:transition-none\"\n      />\n    </span>\n  );\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "color-core": "var(--core)",
+      "color-core-foreground": "var(--core-foreground)"
+    },
+    "light": {
+      "core": "oklch(0.55 0.21 260)",
+      "core-foreground": "oklch(1 0 0)"
+    },
+    "dark": {
+      "core": "oklch(0.55 0.21 260)",
+      "core-foreground": "oklch(1 0 0)"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "form-field",
+  "type": "registry:component",
+  "title": "Form field",
+  "description": "Label, hint and error for any control, wired for screen readers.",
+  "dependencies": [],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "components/nuklo/form-field/form-field.tsx",
+      "type": "registry:component",
+      "target": "components/nuklo/form-field/form-field.tsx",
+      "content": "\"use client\";\n\nimport { cloneElement, useId, type ComponentPropsWithoutRef, type ReactElement, type ReactNode } from \"react\";\nimport { cn } from \"@/lib/utils\";\n\ninterface FieldControlProps {\n  id?: string;\n  required?: boolean;\n  \"aria-describedby\"?: string;\n  \"aria-invalid\"?: boolean | \"true\" | \"false\" | \"grammar\" | \"spelling\";\n}\n\nexport interface FormFieldProps extends Omit<ComponentPropsWithoutRef<\"div\">, \"children\"> {\n  label: ReactNode;\n  hint?: ReactNode;\n  /** Replaces the hint and marks the control as invalid. */\n  error?: ReactNode;\n  required?: boolean;\n  /** Text beside the label, such as \"Optional\". */\n  note?: ReactNode;\n  /** One control that takes `id` and `aria-*`, such as an input or a select. */\n  children: ReactElement<FieldControlProps>;\n}\n\nexport function FormField({ label, hint, error, required, note, className, children, ...props }: FormFieldProps) {\n  const generatedId = useId();\n  const id = children.props.id ?? generatedId;\n  const message = error ?? hint;\n\n  return (\n    <div {...props} className={cn(\"text-sm\", className)}>\n      <div className=\"mb-2 flex justify-between gap-4\">\n        <label htmlFor={id} className=\"font-medium\">{label}</label>\n        {note && <span className=\"text-muted-foreground\">{note}</span>}\n      </div>\n      {cloneElement(children, {\n        id,\n        ...(required ? { required: true } : {}),\n        \"aria-describedby\": message ? `${id}-message` : undefined,\n        \"aria-invalid\": error ? true : undefined,\n      })}\n      <p id={`${id}-message`} aria-live=\"polite\" className={cn(message && \"mt-2\", error ? \"text-destructive\" : \"text-muted-foreground\")}>\n        {message}\n      </p>\n    </div>\n  );\n}\n"
+    },
+    {
+      "path": "components/nuklo/form-field/index.ts",
+      "type": "registry:component",
+      "target": "components/nuklo/form-field/index.ts",
+      "content": "export { FormField, type FormFieldProps } from \"./form-field\";\n"
+    }
+  ]
+}

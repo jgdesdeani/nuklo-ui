@@ -1,0 +1,41 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "radio-group",
+  "type": "registry:component",
+  "title": "Radio group",
+  "description": "One choice from a short list, with a hint for each option.",
+  "dependencies": [
+    "@radix-ui/react-radio-group"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "components/nuklo/radio-group/index.ts",
+      "type": "registry:component",
+      "target": "components/nuklo/radio-group/index.ts",
+      "content": "export { RadioGroup, type RadioOption, type RadioGroupProps } from \"./radio-group\";\n"
+    },
+    {
+      "path": "components/nuklo/radio-group/radio-group.tsx",
+      "type": "registry:component",
+      "target": "components/nuklo/radio-group/radio-group.tsx",
+      "content": "\"use client\";\n\nimport { useId, type ComponentPropsWithoutRef, type ReactNode } from \"react\";\nimport * as Radio from \"@radix-ui/react-radio-group\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface RadioOption {\n  value: string;\n  label: ReactNode;\n  description?: ReactNode;\n  disabled?: boolean;\n}\n\nexport interface RadioGroupProps extends Omit<ComponentPropsWithoutRef<typeof Radio.Root>, \"children\" | \"asChild\"> {\n  options: readonly RadioOption[];\n}\n\n/** Label the group with `aria-label` or `aria-labelledby`. */\nexport function RadioGroup({ options, className, ...props }: RadioGroupProps) {\n  const id = useId();\n  return (\n    <Radio.Root {...props} className={cn(\"grid gap-3.5 text-sm\", className)}>\n      {options.map((option) => {\n        const itemId = `${id}-${option.value}`;\n        return (\n          <div key={option.value} className=\"flex items-start gap-3\">\n            <Radio.Item\n              id={itemId}\n              value={option.value}\n              disabled={option.disabled}\n              aria-describedby={option.description ? `${itemId}-hint` : undefined}\n              className=\"grid size-5 shrink-0 place-items-center rounded-full border border-input bg-card outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-50 data-[state=checked]:border-core data-[state=checked]:bg-core\"\n            >\n              <Radio.Indicator className=\"size-2 rounded-full bg-core-foreground transition-[scale] duration-150 starting:scale-0 motion-reduce:transition-none\" />\n            </Radio.Item>\n            <div className={cn(option.disabled && \"opacity-50\")}>\n              <label htmlFor={itemId} className=\"block font-medium\">{option.label}</label>\n              {option.description && <p id={`${itemId}-hint`} className=\"mt-0.5 text-muted-foreground\">{option.description}</p>}\n            </div>\n          </div>\n        );\n      })}\n    </Radio.Root>\n  );\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "color-core": "var(--core)",
+      "color-core-foreground": "var(--core-foreground)"
+    },
+    "light": {
+      "core": "oklch(0.55 0.21 260)",
+      "core-foreground": "oklch(1 0 0)"
+    },
+    "dark": {
+      "core": "oklch(0.55 0.21 260)",
+      "core-foreground": "oklch(1 0 0)"
+    }
+  }
+}

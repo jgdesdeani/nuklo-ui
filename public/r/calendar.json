@@ -1,0 +1,39 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "calendar",
+  "type": "registry:component",
+  "title": "Calendar",
+  "description": "Pick a day with the pointer or the arrow keys, in any language.",
+  "dependencies": [],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "components/nuklo/calendar/calendar.tsx",
+      "type": "registry:component",
+      "target": "components/nuklo/calendar/calendar.tsx",
+      "content": "\"use client\";\n\nimport { useId, useRef, useState, type ComponentPropsWithoutRef, type KeyboardEvent } from \"react\";\nimport { cn } from \"@/lib/utils\";\n\nconst DAY = 86_400_000;\n\nexport interface CalendarProps extends Omit<ComponentPropsWithoutRef<\"div\">, \"children\" | \"defaultValue\"> {\n  /** Selected day as `YYYY-MM-DD`. */\n  value?: string;\n  defaultValue?: string;\n  onValueChange?: (value: string) => void;\n  /** Month shown first, as `YYYY-MM`. */\n  defaultMonth: string;\n  locale?: string;\n  /** 0 is Sunday, 1 is Monday. */\n  weekStartsOn?: 0 | 1;\n}\n\nexport function Calendar({\n  value,\n  defaultValue,\n  onValueChange,\n  defaultMonth,\n  locale = \"en-US\",\n  weekStartsOn = 1,\n  className,\n  ...props\n}: CalendarProps) {\n  const titleId = useId();\n  const grid = useRef<HTMLTableElement>(null);\n  const [internalValue, setInternalValue] = useState(defaultValue);\n  const [month, setMonth] = useState(() => Date.parse(`${defaultMonth}-01`));\n  const [focusDay, setFocusDay] = useState<number | null>(null);\n  const selected = value ?? internalValue;\n\n  const monthIndex = new Date(month).getUTCMonth();\n  const start = month - ((new Date(month).getUTCDay() - weekStartsOn + 7) % 7) * DAY;\n  const weeks = Array.from({ length: 6 }, (_, week) =>\n    Array.from({ length: 7 }, (_, day) => start + (week * 7 + day) * DAY),\n  );\n  const selectedTime = selected ? Date.parse(selected) : NaN;\n  const inMonth = (time: number) => new Date(time).getUTCMonth() === monthIndex;\n  const tabStop = focusDay !== null && inMonth(focusDay)\n    ? focusDay\n    : !Number.isNaN(selectedTime) && addMonths(selectedTime, 0) === month\n      ? selectedTime\n      : month;\n\n  const formatter = (options: Intl.DateTimeFormatOptions) =>\n    new Intl.DateTimeFormat(locale, { timeZone: \"UTC\", ...options });\n  const title = formatter({ month: \"long\", year: \"numeric\" });\n  const weekday = formatter({ weekday: \"short\" });\n  const longWeekday = formatter({ weekday: \"long\" });\n  const fullDate = formatter({ dateStyle: \"full\" });\n\n  function select(time: number) {\n    const next = toIso(time);\n    setInternalValue(next);\n    setFocusDay(time);\n    if (!inMonth(time)) setMonth(addMonths(time, 0));\n    onValueChange?.(next);\n  }\n\n  function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>, time: number) {\n    const targets: Record<string, number> = {\n      ArrowLeft: time - DAY,\n      ArrowRight: time + DAY,\n      ArrowUp: time - 7 * DAY,\n      ArrowDown: time + 7 * DAY,\n    };\n    const next = targets[event.key];\n    if (next === undefined) return;\n    event.preventDefault();\n    setFocusDay(next);\n    if (!inMonth(next)) setMonth(addMonths(next, 0));\n    requestAnimationFrame(() =>\n      grid.current?.querySelector<HTMLButtonElement>(`[data-day=\"${toIso(next)}\"]`)?.focus(),\n    );\n  }\n\n  return (\n    <div\n      {...props}\n      className={cn(\"w-fit rounded-xl border border-border bg-card p-4 text-card-foreground shadow-md\", className)}\n    >\n      <div className=\"mb-2 flex items-center justify-between gap-2 pl-2\">\n        <h3 id={titleId} aria-live=\"polite\" className=\"text-sm font-medium\">\n          {title.format(month)}\n        </h3>\n        <div className=\"flex\">\n          <MonthButton label=\"Previous month\" path=\"M10 4 6 8l4 4\" onClick={() => setMonth(addMonths(month, -1))} />\n          <MonthButton label=\"Next month\" path=\"m6 4 4 4-4 4\" onClick={() => setMonth(addMonths(month, 1))} />\n        </div>\n      </div>\n      <table ref={grid} aria-labelledby={titleId} className=\"border-separate border-spacing-0 text-center text-sm\">\n        <thead>\n          <tr>\n            {weeks[0]?.map((time) => (\n              <th key={time} scope=\"col\" abbr={longWeekday.format(time)} className=\"h-8 text-xs font-normal text-muted-foreground\">\n                {weekday.format(time).slice(0, 2)}\n              </th>\n            ))}\n          </tr>\n        </thead>\n        <tbody>\n          {weeks.map((week) => (\n            <tr key={week[0]}>\n              {week.map((time) => (\n                <td key={time} className=\"p-0\">\n                  <button\n                    type=\"button\"\n                    data-day={toIso(time)}\n                    aria-label={fullDate.format(time)}\n                    aria-pressed={time === selectedTime}\n                    tabIndex={time === tabStop ? 0 : -1}\n                    onClick={() => select(time)}\n                    onKeyDown={(event) => handleKeyDown(event, time)}\n                    className={cn(\n                      \"size-9 rounded-full tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card\",\n                      time === selectedTime\n                        ? \"bg-core font-medium text-core-foreground\"\n                        : inMonth(time)\n                          ? \"hover:bg-secondary\"\n                          : \"text-muted-foreground hover:bg-secondary\",\n                    )}\n                  >\n                    {new Date(time).getUTCDate()}\n                  </button>\n                </td>\n              ))}\n            </tr>\n          ))}\n        </tbody>\n      </table>\n    </div>\n  );\n}\n\nfunction MonthButton({ label, path, onClick }: { label: string; path: string; onClick: () => void }) {\n  return (\n    <button\n      type=\"button\"\n      aria-label={label}\n      onClick={onClick}\n      className=\"grid size-8 place-items-center rounded-md text-muted-foreground outline-none hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring\"\n    >\n      <svg viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\" className=\"size-4\">\n        <path d={path} stroke=\"currentColor\" strokeWidth=\"1.5\" strokeLinecap=\"round\" strokeLinejoin=\"round\" />\n      </svg>\n    </button>\n  );\n}\n\n/** First day of the month that is `count` months away. */\nfunction addMonths(time: number, count: number): number {\n  const date = new Date(time);\n  return Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + count, 1);\n}\n\nfunction toIso(time: number): string {\n  return new Date(time).toISOString().slice(0, 10);\n}\n"
+    },
+    {
+      "path": "components/nuklo/calendar/index.ts",
+      "type": "registry:component",
+      "target": "components/nuklo/calendar/index.ts",
+      "content": "export { Calendar, type CalendarProps } from \"./calendar\";\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "color-core": "var(--core)",
+      "color-core-foreground": "var(--core-foreground)"
+    },
+    "light": {
+      "core": "oklch(0.55 0.21 260)",
+      "core-foreground": "oklch(1 0 0)"
+    },
+    "dark": {
+      "core": "oklch(0.55 0.21 260)",
+      "core-foreground": "oklch(1 0 0)"
+    }
+  }
+}

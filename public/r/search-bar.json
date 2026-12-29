@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "search-bar",
+  "type": "registry:component",
+  "title": "Search bar",
+  "description": "Search field with its button inside and a loading state.",
+  "dependencies": [],
+  "registryDependencies": [
+    "utils",
+    "https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/button.json",
+    "https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/input.json"
+  ],
+  "files": [
+    {
+      "path": "components/nuklo/search-bar/index.ts",
+      "type": "registry:component",
+      "target": "components/nuklo/search-bar/index.ts",
+      "content": "export { SearchBar, type SearchBarProps } from \"./search-bar\";\n"
+    },
+    {
+      "path": "components/nuklo/search-bar/search-bar.tsx",
+      "type": "registry:component",
+      "target": "components/nuklo/search-bar/search-bar.tsx",
+      "content": "\"use client\";\n\nimport type { ComponentPropsWithoutRef, FormEvent } from \"react\";\nimport { cn } from \"@/lib/utils\";\nimport { Button } from \"@/components/nuklo/button\";\nimport { Input } from \"@/components/nuklo/input\";\n\nexport interface SearchBarProps extends Omit<ComponentPropsWithoutRef<\"form\">, \"onSubmit\" | \"children\"> {\n  /** Accessible name of the field. */\n  label: string;\n  placeholder?: string;\n  defaultQuery?: string;\n  buttonLabel?: string;\n  loading?: boolean;\n  onSearch?: (query: string) => void;\n}\n\nexport function SearchBar({\n  label,\n  placeholder,\n  defaultQuery,\n  buttonLabel = \"Search\",\n  loading,\n  onSearch,\n  className,\n  ...props\n}: SearchBarProps) {\n  function handleSubmit(event: FormEvent<HTMLFormElement>) {\n    event.preventDefault();\n    if (loading) return;\n    const query = new FormData(event.currentTarget).get(\"query\");\n    onSearch?.(typeof query === \"string\" ? query.trim() : \"\");\n  }\n\n  return (\n    <form role=\"search\" {...props} onSubmit={handleSubmit} className={cn(\"relative w-full\", className)}>\n      <Input\n        type=\"search\"\n        name=\"query\"\n        aria-label={label}\n        placeholder={placeholder}\n        defaultValue={defaultQuery}\n        className=\"h-12 rounded-lg pr-28 pl-4\"\n      />\n      <Button type=\"submit\" size=\"sm\" loading={loading} className=\"absolute top-2 right-2\">\n        {buttonLabel}\n      </Button>\n    </form>\n  );\n}\n"
+    }
+  ]
+}

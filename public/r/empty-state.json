@@ -1,0 +1,36 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "empty-state",
+  "type": "registry:component",
+  "title": "Empty state",
+  "description": "What to show, and what to do next, when there is nothing yet.",
+  "dependencies": [],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "components/nuklo/empty-state/empty-state.tsx",
+      "type": "registry:component",
+      "target": "components/nuklo/empty-state/empty-state.tsx",
+      "content": "import type { ComponentPropsWithoutRef, ReactNode } from \"react\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface EmptyStateProps extends Omit<ComponentPropsWithoutRef<\"div\">, \"title\" | \"children\"> {\n  title: ReactNode;\n  description?: ReactNode;\n  icon?: ReactNode;\n  /** The next step, usually one button. */\n  action?: ReactNode;\n}\n\nexport function EmptyState({ title, description, icon, action, className, ...props }: EmptyStateProps) {\n  return (\n    <div {...props} className={cn(\"grid justify-items-center px-6 py-10 text-center text-sm\", className)}>\n      {icon && (\n        <span\n          aria-hidden=\"true\"\n          className=\"mb-5 grid size-12 place-items-center rounded-xl border border-border bg-raised text-muted-foreground shadow-sm *:size-5\"\n        >\n          {icon}\n        </span>\n      )}\n      <p className=\"text-base font-medium\">{title}</p>\n      {description && <p className=\"mt-1 max-w-xs text-pretty text-muted-foreground\">{description}</p>}\n      {action && <div className=\"mt-5\">{action}</div>}\n    </div>\n  );\n}\n"
+    },
+    {
+      "path": "components/nuklo/empty-state/index.ts",
+      "type": "registry:component",
+      "target": "components/nuklo/empty-state/index.ts",
+      "content": "export { EmptyState, type EmptyStateProps } from \"./empty-state\";\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "color-raised": "var(--raised)"
+    },
+    "light": {
+      "raised": "oklch(1 0 0)"
+    },
+    "dark": {
+      "raised": "oklch(0.33 0 0)"
+    }
+  }
+}

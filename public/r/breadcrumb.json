@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "breadcrumb",
+  "type": "registry:component",
+  "title": "Breadcrumb",
+  "description": "Path from the top level to the current page. Works with any router.",
+  "dependencies": [],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "components/nuklo/breadcrumb/breadcrumb.tsx",
+      "type": "registry:component",
+      "target": "components/nuklo/breadcrumb/breadcrumb.tsx",
+      "content": "import type { ComponentPropsWithoutRef, ElementType } from \"react\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface BreadcrumbItem {\n  label: string;\n  href: string;\n}\n\nexport interface BreadcrumbProps extends Omit<ComponentPropsWithoutRef<\"nav\">, \"children\"> {\n  /** From the top level to the current page. */\n  items: readonly BreadcrumbItem[];\n  /** Your router's link component. */\n  linkAs?: ElementType<{ href: string; className?: string }>;\n}\n\nexport function Breadcrumb({ items, linkAs: LinkComponent = \"a\", className, ...props }: BreadcrumbProps) {\n  return (\n    <nav aria-label=\"Breadcrumb\" {...props} className={cn(\"min-w-0 text-sm\", className)}>\n      <ol className=\"flex flex-wrap items-center gap-y-1\">\n        {items.map((item, index) => {\n          const current = index === items.length - 1;\n          return (\n            <li key={item.href} className=\"flex min-w-0 items-center\">\n              {current ? (\n                <span aria-current=\"page\" className=\"truncate px-1.5 font-medium\">{item.label}</span>\n              ) : (\n                <>\n                  <LinkComponent\n                    href={item.href}\n                    className=\"truncate rounded-sm px-1.5 py-0.5 text-muted-foreground transition-colors outline-none hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none\"\n                  >\n                    {item.label}\n                  </LinkComponent>\n                  <svg viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\" className=\"size-4 shrink-0 text-muted-foreground\">\n                    <path d=\"m6.5 5 3 3-3 3\" stroke=\"currentColor\" strokeWidth=\"1.25\" strokeLinecap=\"round\" strokeLinejoin=\"round\" />\n                  </svg>\n                </>\n              )}\n            </li>\n          );\n        })}\n      </ol>\n    </nav>\n  );\n}\n"
+    },
+    {
+      "path": "components/nuklo/breadcrumb/index.ts",
+      "type": "registry:component",
+      "target": "components/nuklo/breadcrumb/index.ts",
+      "content": "export { Breadcrumb, type BreadcrumbItem, type BreadcrumbProps } from \"./breadcrumb\";\n"
+    }
+  ]
+}

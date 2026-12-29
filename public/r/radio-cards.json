@@ -1,0 +1,40 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "radio-cards",
+  "type": "registry:component",
+  "title": "Radio cards",
+  "description": "Selectable cards for shipping methods, plans and other single choices.",
+  "dependencies": [
+    "@radix-ui/react-radio-group"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/badge.json",
+    "https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/radio-indicator.json"
+  ],
+  "files": [
+    {
+      "path": "components/nuklo/radio-cards/index.ts",
+      "type": "registry:component",
+      "target": "components/nuklo/radio-cards/index.ts",
+      "content": "export { RadioCard, RadioCards, type RadioCardProps, type RadioCardsProps } from \"./radio-cards\";\n"
+    },
+    {
+      "path": "components/nuklo/radio-cards/radio-cards.tsx",
+      "type": "registry:component",
+      "target": "components/nuklo/radio-cards/radio-cards.tsx",
+      "content": "\"use client\";\n\nimport { createContext, useContext, useId, useState, type ComponentPropsWithoutRef, type ReactNode } from \"react\";\nimport * as RadioGroup from \"@radix-ui/react-radio-group\";\nimport { cn } from \"@/lib/utils\";\nimport { Badge } from \"@/components/nuklo/badge\";\nimport { RadioIndicator } from \"@/components/nuklo/radio-indicator\";\n\nconst SelectedValueContext = createContext<string | null | undefined>(undefined);\n\nexport type RadioCardsProps = ComponentPropsWithoutRef<typeof RadioGroup.Root>;\n\n/** Label the group with `aria-label` or `aria-labelledby`. */\nexport function RadioCards({ className, value, defaultValue, onValueChange, ...props }: RadioCardsProps) {\n  const [internalValue, setInternalValue] = useState(defaultValue ?? null);\n  const selected = value === undefined ? internalValue : value;\n\n  function handleValueChange(next: string) {\n    setInternalValue(next);\n    onValueChange?.(next);\n  }\n\n  return (\n    <SelectedValueContext value={selected}>\n      <RadioGroup.Root\n        {...props}\n        value={selected}\n        onValueChange={handleValueChange}\n        className={cn(\"grid gap-3\", className)}\n      />\n    </SelectedValueContext>\n  );\n}\n\nexport interface RadioCardProps\n  extends Omit<ComponentPropsWithoutRef<typeof RadioGroup.Item>, \"title\" | \"children\" | \"asChild\"> {\n  title: ReactNode;\n  description?: ReactNode;\n  /** Short trailing text, such as a price. */\n  detail?: ReactNode;\n  badge?: ReactNode;\n}\n\nexport function RadioCard({ title, description, detail, badge, value, className, ...props }: RadioCardProps) {\n  const id = useId();\n  const selected = useContext(SelectedValueContext);\n  if (selected === undefined) throw new Error(\"RadioCard must be used inside RadioCards\");\n  const checked = selected === value;\n\n  return (\n    <RadioGroup.Item\n      aria-labelledby={`${id}-title`}\n      aria-describedby={`${id}-info`}\n      {...props}\n      value={value}\n      className={cn(\n        \"flex w-full items-start gap-3 rounded-lg border bg-card p-3.5 shadow-xs text-left text-card-foreground\",\n        \"transition-colors motion-reduce:transition-none\",\n        \"outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background\",\n        \"disabled:cursor-not-allowed disabled:opacity-50\",\n        checked ? \"border-core bg-accent\" : \"border-border enabled:hover:bg-muted\",\n        className,\n      )}\n    >\n      <RadioIndicator checked={checked} />\n      <span className=\"grid min-w-0 flex-1 gap-1\">\n        <span id={`${id}-title`} className=\"text-sm leading-5 font-medium\">\n          {title}\n        </span>\n        <span id={`${id}-info`} className=\"flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground\">\n          {description && <span>{description}</span>}\n          {badge && <Badge variant={checked ? \"neutral\" : \"accent\"}>{badge}</Badge>}\n          {detail && <span className=\"sr-only\">{detail}</span>}\n        </span>\n      </span>\n      {detail && (\n        <span aria-hidden=\"true\" className=\"text-sm leading-5 font-medium tabular-nums\">\n          {detail}\n        </span>\n      )}\n    </RadioGroup.Item>\n  );\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "color-core": "var(--core)"
+    },
+    "light": {
+      "core": "oklch(0.55 0.21 260)"
+    },
+    "dark": {
+      "core": "oklch(0.55 0.21 260)"
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "radio-indicator",
+  "type": "registry:component",
+  "title": "Radio indicator",
+  "description": "Animated radio dot for building custom selectable controls.",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/motion-presets.json"
+  ],
+  "files": [
+    {
+      "path": "components/nuklo/radio-indicator/index.ts",
+      "type": "registry:component",
+      "target": "components/nuklo/radio-indicator/index.ts",
+      "content": "export { RadioIndicator, type RadioIndicatorProps } from \"./radio-indicator\";\n"
+    },
+    {
+      "path": "components/nuklo/radio-indicator/radio-indicator.tsx",
+      "type": "registry:component",
+      "target": "components/nuklo/radio-indicator/radio-indicator.tsx",
+      "content": "\"use client\";\n\nimport type { ComponentPropsWithoutRef } from \"react\";\nimport { motion, useReducedMotion } from \"motion/react\";\nimport { pickTransition } from \"@/lib/motion-presets\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface RadioIndicatorProps extends Omit<ComponentPropsWithoutRef<\"span\">, \"children\"> {\n  checked: boolean;\n}\n\n/** Visual only. The parent control owns the radio role and keyboard behavior. */\nexport function RadioIndicator({ checked, className, ...props }: RadioIndicatorProps) {\n  const transition = pickTransition(\"settle\", useReducedMotion());\n\n  return (\n    <span\n      aria-hidden=\"true\"\n      {...props}\n      className={cn(\n        \"grid size-5 shrink-0 place-items-center rounded-full border transition-colors motion-reduce:transition-none\",\n        checked ? \"border-core bg-core\" : \"border-input bg-card\",\n        className,\n      )}\n    >\n      <motion.span\n        className=\"size-2 rounded-full bg-core-foreground\"\n        initial={false}\n        animate={{ scale: checked ? 1 : 0 }}\n        transition={transition}\n      />\n    </span>\n  );\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "color-core": "var(--core)",
+      "color-core-foreground": "var(--core-foreground)"
+    },
+    "light": {
+      "core": "oklch(0.55 0.21 260)",
+      "core-foreground": "oklch(1 0 0)"
+    },
+    "dark": {
+      "core": "oklch(0.55 0.21 260)",
+      "core-foreground": "oklch(1 0 0)"
+    }
+  }
+}

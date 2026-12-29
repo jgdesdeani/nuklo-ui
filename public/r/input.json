@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "input",
+  "type": "registry:component",
+  "title": "Input",
+  "description": "Text field with focus, error and disabled states.",
+  "dependencies": [],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "components/nuklo/input/index.ts",
+      "type": "registry:component",
+      "target": "components/nuklo/input/index.ts",
+      "content": "export { Input, type InputProps } from \"./input\";\n"
+    },
+    {
+      "path": "components/nuklo/input/input.tsx",
+      "type": "registry:component",
+      "target": "components/nuklo/input/input.tsx",
+      "content": "import type { ComponentPropsWithoutRef, Ref } from \"react\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface InputProps extends ComponentPropsWithoutRef<\"input\"> {\n  ref?: Ref<HTMLInputElement>;\n}\n\n/** Set `aria-invalid` to show the error state. */\nexport function Input({ className, type = \"text\", ...props }: InputProps) {\n  return (\n    <input\n      {...props}\n      type={type}\n      className={cn(\n        \"h-9 w-full min-w-0 rounded-md border border-input bg-card px-3 text-[1rem] shadow-xs text-card-foreground sm:text-sm\",\n        \"transition-colors placeholder:text-muted-foreground motion-reduce:transition-none\",\n        \"outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring\",\n        \"aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive\",\n        \"disabled:cursor-not-allowed disabled:opacity-50\",\n        className,\n      )}\n    />\n  );\n}\n"
+    }
+  ]
+}

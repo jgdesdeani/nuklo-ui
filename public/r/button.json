@@ -1,0 +1,55 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "button",
+  "type": "registry:component",
+  "title": "Button",
+  "description": "Action button with six variants and an animated loading state that keeps its width.",
+  "dependencies": [
+    "class-variance-authority",
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/motion-presets.json"
+  ],
+  "files": [
+    {
+      "path": "components/nuklo/button/button-variants.ts",
+      "type": "registry:component",
+      "target": "components/nuklo/button/button-variants.ts",
+      "content": "import { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"@/lib/utils\";\n\nconst variants = cva(\n  [\n    \"relative inline-flex shrink-0 items-center justify-center rounded-md font-medium whitespace-nowrap select-none\",\n    \"transition-[background-color,border-color,color,scale,filter] duration-150 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100\",\n    \"outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background\",\n    \"disabled:pointer-events-none disabled:opacity-50 aria-disabled:cursor-default aria-disabled:active:scale-100\",\n  ],\n  {\n    variants: {\n      variant: {\n        primary: \"bg-linear-to-b from-primary/85 to-primary text-primary-foreground shadow-sm hover:from-primary/75\",\n        secondary: \"bg-secondary text-secondary-foreground hover:bg-border\",\n        outline: \"border border-border bg-raised text-foreground shadow-xs hover:bg-secondary\",\n        ghost: \"text-foreground hover:bg-secondary\",\n        core: \"bg-core text-core-foreground shadow-sm hover:brightness-110\",\n        destructive: \"bg-destructive text-destructive-foreground hover:bg-destructive/90\",\n      },\n      size: {\n        sm: \"h-8 px-3 text-sm\",\n        md: \"h-9 px-3.5 text-sm\",\n        lg: \"h-11 rounded-lg px-5 text-sm\",\n        icon: \"size-9\",\n      },\n    },\n    defaultVariants: { variant: \"primary\", size: \"md\" },\n  },\n);\n\nexport type ButtonVariants = VariantProps<typeof variants>;\n\n/**\n * Button classes for other elements, such as links. It lives outside the client component so\n * server components can call it. A class in `className` wins over the variant's own.\n */\nexport function buttonVariants({ className, ...options }: ButtonVariants & { className?: string } = {}): string {\n  return cn(variants(options), className);\n}\n"
+    },
+    {
+      "path": "components/nuklo/button/button.tsx",
+      "type": "registry:component",
+      "target": "components/nuklo/button/button.tsx",
+      "content": "\"use client\";\n\nimport type { ComponentPropsWithoutRef, MouseEvent, Ref } from \"react\";\nimport { AnimatePresence, motion, useReducedMotion } from \"motion/react\";\nimport { pickTransition } from \"@/lib/motion-presets\";\nimport { buttonVariants, type ButtonVariants } from \"./button-variants\";\n\nexport interface ButtonProps\n  extends ComponentPropsWithoutRef<\"button\">,\n    ButtonVariants {\n  ref?: Ref<HTMLButtonElement>;\n  /** Shows a spinner and ignores clicks. The button keeps its width and focus. */\n  loading?: boolean;\n}\n\nexport function Button({\n  className,\n  variant,\n  size,\n  loading = false,\n  type = \"button\",\n  onClick,\n  children,\n  \"aria-disabled\": ariaDisabled,\n  ...props\n}: ButtonProps) {\n  const transition = pickTransition(\"quick\", useReducedMotion());\n\n  function handleClick(event: MouseEvent<HTMLButtonElement>) {\n    if (loading) {\n      event.preventDefault();\n      event.stopPropagation();\n      return;\n    }\n    onClick?.(event);\n  }\n\n  return (\n    <button\n      {...props}\n      type={type}\n      onClick={handleClick}\n      aria-busy={loading || undefined}\n      aria-disabled={loading || ariaDisabled}\n      className={buttonVariants({ variant, size, className })}\n    >\n      <motion.span\n        className=\"inline-flex items-center gap-2\"\n        initial={false}\n        animate={{ opacity: loading ? 0 : 1, y: loading ? -4 : 0 }}\n        transition={transition}\n      >\n        {children}\n      </motion.span>\n      <AnimatePresence initial={false}>\n        {loading && (\n          <motion.span\n            key=\"spinner\"\n            aria-hidden=\"true\"\n            className=\"absolute inset-0 grid place-items-center\"\n            initial={{ opacity: 0, y: 4 }}\n            animate={{ opacity: 1, y: 0 }}\n            exit={{ opacity: 0, y: 4 }}\n            transition={transition}\n          >\n            <svg viewBox=\"0 0 16 16\" fill=\"none\" className=\"size-4 animate-spin motion-reduce:animate-none\">\n              <circle cx=\"8\" cy=\"8\" r=\"6.5\" stroke=\"currentColor\" strokeWidth=\"2\" opacity=\"0.3\" />\n              <path d=\"M8 1.5A6.5 6.5 0 0 1 14.5 8\" stroke=\"currentColor\" strokeWidth=\"2\" strokeLinecap=\"round\" />\n            </svg>\n          </motion.span>\n        )}\n      </AnimatePresence>\n    </button>\n  );\n}\n"
+    },
+    {
+      "path": "components/nuklo/button/index.ts",
+      "type": "registry:component",
+      "target": "components/nuklo/button/index.ts",
+      "content": "export { Button, type ButtonProps } from \"./button\";\nexport { buttonVariants, type ButtonVariants } from \"./button-variants\";\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "color-core": "var(--core)",
+      "color-core-foreground": "var(--core-foreground)",
+      "color-raised": "var(--raised)",
+      "color-destructive-foreground": "var(--destructive-foreground)"
+    },
+    "light": {
+      "core": "oklch(0.55 0.21 260)",
+      "core-foreground": "oklch(1 0 0)",
+      "raised": "oklch(1 0 0)",
+      "destructive-foreground": "oklch(1 0 0)"
+    },
+    "dark": {
+      "core": "oklch(0.55 0.21 260)",
+      "core-foreground": "oklch(1 0 0)",
+      "raised": "oklch(0.33 0 0)",
+      "destructive-foreground": "oklch(0.18 0 0)"
+    }
+  }
+}

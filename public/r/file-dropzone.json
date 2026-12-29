@@ -1,0 +1,36 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "file-dropzone",
+  "type": "registry:component",
+  "title": "File dropzone",
+  "description": "Drop or browse for files, with checks for type and size.",
+  "dependencies": [],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "components/nuklo/file-dropzone/file-dropzone.tsx",
+      "type": "registry:component",
+      "target": "components/nuklo/file-dropzone/file-dropzone.tsx",
+      "content": "\"use client\";\n\nimport { useId, useState, type ChangeEvent, type ComponentPropsWithoutRef, type DragEvent, type ReactNode } from \"react\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface FileDropzoneProps extends Omit<ComponentPropsWithoutRef<\"input\">, \"type\" | \"title\" | \"onChange\" | \"value\" | \"accept\"> {\n  title?: ReactNode;\n  /** Say which files work and how large they can be. */\n  hint?: ReactNode;\n  /** File endings such as `.csv`. Leave it out to accept anything. */\n  extensions?: readonly string[];\n  /** Largest size of each file, in bytes. */\n  maxSize?: number;\n  onFiles: (files: File[]) => void;\n  /** Builds the message for a file that cannot be used. */\n  rejectMessage?: (file: File, reason: \"type\" | \"size\") => string;\n}\n\nconst defaultMessage = (file: File, reason: \"type\" | \"size\") =>\n  reason === \"type\" ? `${file.name} is not a supported file.` : `${file.name} is too large.`;\n\n/** Checks here help people. Check the files again on the server. */\nexport function FileDropzone({\n  title = \"Drop files here or browse\",\n  hint,\n  extensions,\n  maxSize,\n  onFiles,\n  rejectMessage = defaultMessage,\n  multiple = true,\n  disabled,\n  className,\n  ...props\n}: FileDropzoneProps) {\n  const messageId = useId();\n  const [dragging, setDragging] = useState(false);\n  const [error, setError] = useState<string | null>(null);\n\n  function receive(list: FileList | null) {\n    const files = Array.from(list ?? []).slice(0, multiple ? undefined : 1);\n    if (files.length === 0) return;\n    const reasonFor = (file: File) => {\n      if (extensions && !extensions.some((ending) => file.name.toLowerCase().endsWith(ending.toLowerCase()))) return \"type\";\n      return maxSize !== undefined && file.size > maxSize ? \"size\" : null;\n    };\n    const rejected = files.find((file) => reasonFor(file) !== null);\n    const reason = rejected && reasonFor(rejected);\n    setError(rejected && reason ? rejectMessage(rejected, reason) : null);\n    const accepted = files.filter((file) => reasonFor(file) === null);\n    if (accepted.length > 0) onFiles(accepted);\n  }\n\n  function handleChange(event: ChangeEvent<HTMLInputElement>) {\n    receive(event.currentTarget.files);\n    // Lets the same file be chosen again.\n    event.currentTarget.value = \"\";\n  }\n\n  function handleDrop(event: DragEvent<HTMLLabelElement>) {\n    event.preventDefault();\n    setDragging(false);\n    if (!disabled) receive(event.dataTransfer.files);\n  }\n\n  return (\n    <div className={cn(\"w-full text-sm\", className)}>\n      <label\n        onDragOver={(event) => {\n          event.preventDefault();\n          if (!disabled) setDragging(true);\n        }}\n        onDragLeave={() => setDragging(false)}\n        onDrop={handleDrop}\n        className={cn(\n          \"grid cursor-pointer justify-items-center rounded-xl border border-dashed border-input bg-card px-6 py-8 text-center transition-colors motion-reduce:transition-none\",\n          \"hover:bg-muted has-focus-visible:ring-2 has-focus-visible:ring-ring has-disabled:cursor-not-allowed has-disabled:opacity-50\",\n          dragging && \"border-core bg-accent hover:bg-accent\",\n        )}\n      >\n        <input\n          {...props}\n          type=\"file\"\n          multiple={multiple}\n          disabled={disabled}\n          accept={extensions?.join(\",\")}\n          aria-describedby={messageId}\n          onChange={handleChange}\n          className=\"sr-only\"\n        />\n        <svg\n          viewBox=\"0 0 20 20\"\n          fill=\"none\"\n          aria-hidden=\"true\"\n          className={cn(\"mb-3 size-5 text-muted-foreground transition-[translate] motion-reduce:transition-none\", dragging && \"-translate-y-1 text-core\")}\n        >\n          <path d=\"M10 13V3.5m0 0L6.5 7M10 3.5 13.5 7M3.5 12.5v2a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-2\" stroke=\"currentColor\" strokeWidth=\"1.5\" strokeLinecap=\"round\" strokeLinejoin=\"round\" />\n        </svg>\n        <span className=\"font-medium\">{title}</span>\n        {hint && <span className=\"mt-1 text-muted-foreground\">{hint}</span>}\n      </label>\n      <p id={messageId} aria-live=\"polite\" className={cn(\"text-destructive\", error && \"mt-2\")}>{error}</p>\n    </div>\n  );\n}\n"
+    },
+    {
+      "path": "components/nuklo/file-dropzone/index.ts",
+      "type": "registry:component",
+      "target": "components/nuklo/file-dropzone/index.ts",
+      "content": "export { FileDropzone, type FileDropzoneProps } from \"./file-dropzone\";\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "color-core": "var(--core)"
+    },
+    "light": {
+      "core": "oklch(0.55 0.21 260)"
+    },
+    "dark": {
+      "core": "oklch(0.55 0.21 260)"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "popover",
+  "type": "registry:component",
+  "title": "Popover",
+  "description": "Small panel anchored to the element that opens it.",
+  "dependencies": [
+    "@radix-ui/react-popover"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "components/nuklo/popover/index.ts",
+      "type": "registry:component",
+      "target": "components/nuklo/popover/index.ts",
+      "content": "export { PopoverClose, Popover, type PopoverProps } from \"./popover\";\n"
+    },
+    {
+      "path": "components/nuklo/popover/popover.tsx",
+      "type": "registry:component",
+      "target": "components/nuklo/popover/popover.tsx",
+      "content": "\"use client\";\n\nimport type { ComponentPropsWithoutRef, ReactNode } from \"react\";\nimport * as RadixPopover from \"@radix-ui/react-popover\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface PopoverProps extends ComponentPropsWithoutRef<typeof RadixPopover.Content> {\n  /** One focusable element that opens the popover. */\n  trigger: ReactNode;\n  open?: boolean;\n  onOpenChange?: (open: boolean) => void;\n}\n\nexport const PopoverClose = RadixPopover.Close;\n\n/** Name the panel with `aria-label` or `aria-labelledby`. */\nexport function Popover({ trigger, open, onOpenChange, align = \"start\", sideOffset = 6, className, ...props }: PopoverProps) {\n  return (\n    <RadixPopover.Root open={open} onOpenChange={onOpenChange}>\n      <RadixPopover.Trigger asChild>{trigger}</RadixPopover.Trigger>\n      <RadixPopover.Portal>\n        <RadixPopover.Content\n          collisionPadding={8}\n          {...props}\n          align={align}\n          sideOffset={sideOffset}\n          className={cn(\n            \"z-50 w-72 origin-(--radix-popover-content-transform-origin) rounded-xl border border-border bg-card p-4 text-sm text-card-foreground shadow-lg outline-none\",\n            \"transition-[opacity,scale] duration-150 starting:scale-96 starting:opacity-0 motion-reduce:transition-none\",\n            className,\n          )}\n        />\n      </RadixPopover.Portal>\n    </RadixPopover.Root>\n  );\n}\n"
+    }
+  ]
+}

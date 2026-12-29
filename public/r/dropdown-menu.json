@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "dropdown-menu",
+  "type": "registry:component",
+  "title": "Dropdown menu",
+  "description": "List of actions with icons, shortcuts and a destructive style.",
+  "dependencies": [
+    "@radix-ui/react-dropdown-menu"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "components/nuklo/dropdown-menu/dropdown-menu.tsx",
+      "type": "registry:component",
+      "target": "components/nuklo/dropdown-menu/dropdown-menu.tsx",
+      "content": "\"use client\";\n\nimport type { ComponentPropsWithoutRef, ReactNode } from \"react\";\nimport * as Menu from \"@radix-ui/react-dropdown-menu\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface DropdownMenuProps extends ComponentPropsWithoutRef<typeof Menu.Content> {\n  /** One focusable element that opens the menu. */\n  trigger: ReactNode;\n  open?: boolean;\n  onOpenChange?: (open: boolean) => void;\n}\n\nexport function DropdownMenu({ trigger, open, onOpenChange, align = \"start\", sideOffset = 6, className, ...props }: DropdownMenuProps) {\n  return (\n    <Menu.Root open={open} onOpenChange={onOpenChange}>\n      <Menu.Trigger asChild>{trigger}</Menu.Trigger>\n      <Menu.Portal>\n        <Menu.Content\n          collisionPadding={8}\n          {...props}\n          align={align}\n          sideOffset={sideOffset}\n          className={cn(\n            \"z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-52 origin-(--radix-dropdown-menu-content-transform-origin) overflow-y-auto rounded-xl border border-border bg-card p-1.5 text-sm text-card-foreground shadow-lg outline-none\",\n            \"transition-[opacity,scale] duration-150 starting:scale-96 starting:opacity-0 motion-reduce:transition-none\",\n            className,\n          )}\n        />\n      </Menu.Portal>\n    </Menu.Root>\n  );\n}\n\nexport interface DropdownMenuItemProps extends Omit<ComponentPropsWithoutRef<typeof Menu.Item>, \"asChild\"> {\n  icon?: ReactNode;\n  /** Keyboard shortcut shown at the end. It is a hint: bind the keys yourself. */\n  shortcut?: string;\n  destructive?: boolean;\n}\n\nexport function DropdownMenuItem({ icon, shortcut, destructive, className, children, ...props }: DropdownMenuItemProps) {\n  return (\n    <Menu.Item\n      {...props}\n      className={cn(\n        \"flex cursor-default items-center gap-2.5 rounded-md px-2.5 py-2 outline-none select-none data-disabled:opacity-50 data-highlighted:bg-secondary\",\n        destructive && \"text-destructive\",\n        className,\n      )}\n    >\n      {icon && (\n        <span aria-hidden=\"true\" className={cn(\"shrink-0 *:size-4\", !destructive && \"text-muted-foreground\")}>\n          {icon}\n        </span>\n      )}\n      <span className=\"flex-1\">{children}</span>\n      {shortcut && <kbd className=\"ml-6 font-sans text-xs text-muted-foreground\">{shortcut}</kbd>}\n    </Menu.Item>\n  );\n}\n\nexport function DropdownMenuLabel({ className, ...props }: ComponentPropsWithoutRef<typeof Menu.Label>) {\n  return <Menu.Label {...props} className={cn(\"px-2.5 py-1.5 text-xs text-muted-foreground\", className)} />;\n}\n\nexport function DropdownMenuSeparator({ className, ...props }: ComponentPropsWithoutRef<typeof Menu.Separator>) {\n  return <Menu.Separator {...props} className={cn(\"-mx-1.5 my-1.5 h-px bg-border\", className)} />;\n}\n"
+    },
+    {
+      "path": "components/nuklo/dropdown-menu/index.ts",
+      "type": "registry:component",
+      "target": "components/nuklo/dropdown-menu/index.ts",
+      "content": "export { DropdownMenu, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, type DropdownMenuProps, type DropdownMenuItemProps } from \"./dropdown-menu\";\n"
+    }
+  ]
+}

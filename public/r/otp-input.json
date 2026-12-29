@@ -1,0 +1,36 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "otp-input",
+  "type": "registry:component",
+  "title": "OTP input",
+  "description": "Verification code boxes that accept paste and autofill.",
+  "dependencies": [],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "components/nuklo/otp-input/index.ts",
+      "type": "registry:component",
+      "target": "components/nuklo/otp-input/index.ts",
+      "content": "export { OtpInput, type OtpInputProps } from \"./otp-input\";\n"
+    },
+    {
+      "path": "components/nuklo/otp-input/otp-input.tsx",
+      "type": "registry:component",
+      "target": "components/nuklo/otp-input/otp-input.tsx",
+      "content": "\"use client\";\n\nimport { useState, type ChangeEvent, type ComponentPropsWithoutRef, type Ref } from \"react\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface OtpInputProps\n  extends Omit<ComponentPropsWithoutRef<\"input\">, \"value\" | \"defaultValue\" | \"maxLength\" | \"type\"> {\n  ref?: Ref<HTMLInputElement>;\n  /** Accessible name, such as \"Verification code\". */\n  \"aria-label\": string;\n  length?: number;\n  value?: string;\n  defaultValue?: string;\n  onValueChange?: (value: string) => void;\n  onComplete?: (value: string) => void;\n}\n\n/** One real input under the boxes, so paste and code autofill work. */\nexport function OtpInput({\n  length = 6,\n  value,\n  defaultValue = \"\",\n  onValueChange,\n  onComplete,\n  onChange,\n  onFocus,\n  onBlur,\n  className,\n  ...props\n}: OtpInputProps) {\n  const [internalValue, setInternalValue] = useState(defaultValue);\n  const [focused, setFocused] = useState(false);\n  const code = (value ?? internalValue).slice(0, length);\n\n  function handleChange(event: ChangeEvent<HTMLInputElement>) {\n    const next = event.target.value.replace(/\\D/g, \"\").slice(0, length);\n    setInternalValue(next);\n    onChange?.(event);\n    onValueChange?.(next);\n    if (next.length === length) onComplete?.(next);\n  }\n\n  return (\n    <span className={cn(\"relative inline-flex gap-2 has-disabled:opacity-50\", className)}>\n      {Array.from({ length }, (_, index) => {\n        const current = focused && index === Math.min(code.length, length - 1);\n        return (\n          <span\n            key={index}\n            aria-hidden=\"true\"\n            className={cn(\n              \"grid h-12 w-10 place-items-center rounded-md border bg-card text-lg font-medium text-card-foreground tabular-nums shadow-xs transition-colors motion-reduce:transition-none\",\n              current ? \"border-core ring-2 ring-ring\" : \"border-input\",\n            )}\n          >\n            {code[index] ?? (current && <span className=\"h-5 w-px animate-pulse bg-foreground motion-reduce:animate-none\" />)}\n          </span>\n        );\n      })}\n      <input\n        autoComplete=\"one-time-code\"\n        inputMode=\"numeric\"\n        {...props}\n        type=\"text\"\n        value={code}\n        onChange={handleChange}\n        onFocus={(event) => {\n          setFocused(true);\n          onFocus?.(event);\n        }}\n        onBlur={(event) => {\n          setFocused(false);\n          onBlur?.(event);\n        }}\n        className=\"absolute inset-0 size-full cursor-text text-[1rem] opacity-0\"\n      />\n    </span>\n  );\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "color-core": "var(--core)"
+    },
+    "light": {
+      "core": "oklch(0.55 0.21 260)"
+    },
+    "dark": {
+      "core": "oklch(0.55 0.21 260)"
+    }
+  }
+}

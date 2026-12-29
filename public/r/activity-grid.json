@@ -1,0 +1,36 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "activity-grid",
+  "type": "registry:component",
+  "title": "Activity grid",
+  "description": "Daily counts as a grid, darker on busier days.",
+  "dependencies": [],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "components/nuklo/activity-grid/activity-grid.tsx",
+      "type": "registry:component",
+      "target": "components/nuklo/activity-grid/activity-grid.tsx",
+      "content": "\"use client\";\n\nimport { useState, type ComponentPropsWithoutRef } from \"react\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface ActivityDay {\n  label: string;\n  count: number;\n}\n\nexport interface ActivityGridProps extends Omit<ComponentPropsWithoutRef<\"figure\">, \"children\" | \"title\"> {\n  title: string;\n  /** Whole weeks in order, oldest first. */\n  days: readonly ActivityDay[];\n  /** What is being counted, such as \"commits\". */\n  unit: string;\n}\n\nconst levels = [\"bg-secondary\", \"bg-core/25\", \"bg-core/50\", \"bg-core/75\", \"bg-core\"];\n\nexport function ActivityGrid({ title, days, unit, className, ...props }: ActivityGridProps) {\n  const [active, setActive] = useState<number | null>(null);\n  const max = Math.max(...days.map((day) => day.count), 1);\n  const total = days.reduce((sum, day) => sum + day.count, 0);\n  const day = active === null ? undefined : days[active];\n  const summary = `${total} ${unit}`;\n\n  return (\n    <figure {...props} className={cn(\"w-fit\", className)}>\n      <figcaption className=\"mb-3 flex items-baseline justify-between gap-4 text-sm\">\n        <span className=\"font-medium\">{title}</span>\n        <span className=\"text-muted-foreground tabular-nums\">\n          {day ? `${day.label}: ${day.count}` : summary}\n        </span>\n      </figcaption>\n      <div\n        role=\"img\"\n        aria-label={`${title}. ${summary} in ${days.length} days, at most ${max} in one day.`}\n        className=\"grid grid-flow-col grid-rows-7 gap-1\"\n        onPointerLeave={() => setActive(null)}\n      >\n        {days.map((item, index) => (\n          <span\n            key={item.label}\n            onPointerEnter={() => setActive(index)}\n            className={cn(\n              \"size-3.5 rounded-sm\",\n              levels[Math.ceil((item.count / max) * (levels.length - 1))],\n              active === index && \"ring-2 ring-foreground\",\n            )}\n          />\n        ))}\n      </div>\n    </figure>\n  );\n}\n"
+    },
+    {
+      "path": "components/nuklo/activity-grid/index.ts",
+      "type": "registry:component",
+      "target": "components/nuklo/activity-grid/index.ts",
+      "content": "export { ActivityGrid, type ActivityDay, type ActivityGridProps } from \"./activity-grid\";\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "color-core": "var(--core)"
+    },
+    "light": {
+      "core": "oklch(0.55 0.21 260)"
+    },
+    "dark": {
+      "core": "oklch(0.55 0.21 260)"
+    }
+  }
+}

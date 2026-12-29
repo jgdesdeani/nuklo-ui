@@ -1,0 +1,29 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "dialog",
+  "type": "registry:component",
+  "title": "Dialog",
+  "description": "Focused window for a decision or a short form.",
+  "dependencies": [
+    "@radix-ui/react-dialog",
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://raw.githubusercontent.com/jgdesdeani/nuklo-ui/main/public/r/motion-presets.json"
+  ],
+  "files": [
+    {
+      "path": "components/nuklo/dialog/dialog.tsx",
+      "type": "registry:component",
+      "target": "components/nuklo/dialog/dialog.tsx",
+      "content": "\"use client\";\n\nimport { useState, type ComponentPropsWithoutRef, type ReactNode } from \"react\";\nimport * as RadixDialog from \"@radix-ui/react-dialog\";\nimport { AnimatePresence, motion, useReducedMotion } from \"motion/react\";\nimport { pickTransition } from \"@/lib/motion-presets\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface DialogProps extends Omit<ComponentPropsWithoutRef<\"div\">, \"title\"> {\n  title: string;\n  description?: ReactNode;\n  /** One focusable element that opens the dialog. Leave it out to control `open` yourself. */\n  trigger?: ReactNode;\n  /** Buttons at the bottom. Wrap one in `DialogClose` to close on click. */\n  footer?: ReactNode;\n  open?: boolean;\n  onOpenChange?: (open: boolean) => void;\n  closeLabel?: string;\n  /** Hides the header and padding. The title stays available to screen readers. */\n  bare?: boolean;\n}\n\nexport const DialogClose = RadixDialog.Close;\n\nexport function Dialog({\n  title,\n  description,\n  trigger,\n  footer,\n  open,\n  onOpenChange,\n  closeLabel = \"Close\",\n  bare = false,\n  className,\n  children,\n  ...props\n}: DialogProps) {\n  const transition = pickTransition(\"quick\", useReducedMotion());\n  const [internalOpen, setInternalOpen] = useState(false);\n  const isOpen = open ?? internalOpen;\n\n  function handleOpenChange(next: boolean) {\n    setInternalOpen(next);\n    onOpenChange?.(next);\n  }\n\n  return (\n    <RadixDialog.Root open={isOpen} onOpenChange={handleOpenChange}>\n      {trigger && <RadixDialog.Trigger asChild>{trigger}</RadixDialog.Trigger>}\n      <AnimatePresence>\n        {isOpen && (\n          <RadixDialog.Portal forceMount>\n            <RadixDialog.Overlay forceMount asChild>\n              <motion.div\n                className=\"fixed inset-0 z-50 bg-background/70 backdrop-blur-xs\"\n                initial={{ opacity: 0 }}\n                animate={{ opacity: 1 }}\n                exit={{ opacity: 0 }}\n                transition={transition}\n              />\n            </RadixDialog.Overlay>\n            <div className=\"pointer-events-none fixed inset-0 z-50 grid place-items-center p-4\">\n              <RadixDialog.Content forceMount asChild {...(description ? {} : { \"aria-describedby\": undefined })}>\n                <motion.div\n                  className=\"pointer-events-auto w-full max-w-md outline-none\"\n                  initial={{ opacity: 0, scale: 0.97, y: 8 }}\n                  animate={{ opacity: 1, scale: 1, y: 0 }}\n                  exit={{ opacity: 0, scale: 0.98, y: 4 }}\n                  transition={transition}\n                >\n                  <div\n                    {...props}\n                    className={cn(\n                      \"relative max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-xl border border-border bg-card text-sm text-card-foreground shadow-lg\",\n                      !bare && \"p-6\",\n                      className,\n                    )}\n                  >\n                    <RadixDialog.Title className={bare ? \"sr-only\" : \"pr-8 text-base font-medium\"}>\n                      {title}\n                    </RadixDialog.Title>\n                    {description && (\n                      <RadixDialog.Description className={bare ? \"sr-only\" : \"mt-1.5 text-pretty text-muted-foreground\"}>\n                        {description}\n                      </RadixDialog.Description>\n                    )}\n                    {children && <div className={cn(!bare && \"mt-5\")}>{children}</div>}\n                    {footer && <div className=\"mt-6 flex flex-wrap justify-end gap-2\">{footer}</div>}\n                    {!bare && (\n                      <RadixDialog.Close\n                        aria-label={closeLabel}\n                        className=\"absolute top-4 right-4 grid size-8 place-items-center rounded-md text-muted-foreground outline-none hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring\"\n                      >\n                        <svg viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\" className=\"size-4\">\n                          <path d=\"m4 4 8 8m0-8-8 8\" stroke=\"currentColor\" strokeWidth=\"1.5\" strokeLinecap=\"round\" />\n                        </svg>\n                      </RadixDialog.Close>\n                    )}\n                  </div>\n                </motion.div>\n              </RadixDialog.Content>\n            </div>\n          </RadixDialog.Portal>\n        )}\n      </AnimatePresence>\n    </RadixDialog.Root>\n  );\n}\n"
+    },
+    {
+      "path": "components/nuklo/dialog/index.ts",
+      "type": "registry:component",
+      "target": "components/nuklo/dialog/index.ts",
+      "content": "export { DialogClose, Dialog, type DialogProps } from \"./dialog\";\n"
+    }
+  ]
+}

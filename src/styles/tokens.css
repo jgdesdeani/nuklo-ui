@@ -1,0 +1,110 @@
+/* Nuklo UI design tokens. Keep in sync with src/core/domain/design-tokens.ts. */
+:root {
+  /* Follows the system by default. .light or .dark forces a mode on any element. */
+  color-scheme: light dark;
+
+  --core: light-dark(oklch(0.55 0.21 260), oklch(0.55 0.21 260));
+  --core-foreground: light-dark(oklch(1 0 0), oklch(1 0 0));
+  --background: light-dark(oklch(0.992 0 0), oklch(0.155 0 0));
+  --foreground: light-dark(oklch(0.205 0 0), oklch(0.96 0 0));
+  --card: light-dark(oklch(1 0 0), oklch(0.215 0 0));
+  --card-foreground: light-dark(oklch(0.205 0 0), oklch(0.96 0 0));
+  --raised: light-dark(oklch(1 0 0), oklch(0.33 0 0));
+  --primary: light-dark(oklch(0.205 0 0), oklch(0.96 0 0));
+  --primary-foreground: light-dark(oklch(0.992 0 0), oklch(0.205 0 0));
+  --secondary: light-dark(oklch(0.952 0 0), oklch(0.265 0 0));
+  --secondary-foreground: light-dark(oklch(0.205 0 0), oklch(0.96 0 0));
+  --muted: light-dark(oklch(0.972 0 0), oklch(0.185 0 0));
+  --muted-foreground: light-dark(oklch(0.49 0 0), oklch(0.72 0 0));
+  --accent: light-dark(oklch(from var(--core) 0.965 calc(c * 0.09) h), oklch(from var(--core) 0.24 calc(c * 0.35) h));
+  --accent-foreground: light-dark(oklch(from var(--core) 0.47 calc(c * 0.9) h), oklch(from var(--core) 0.86 calc(c * 0.35) h));
+  --destructive: light-dark(oklch(0.55 0.21 27), oklch(0.72 0.17 24));
+  --destructive-foreground: light-dark(oklch(1 0 0), oklch(0.18 0 0));
+  --success: light-dark(oklch(0.96 0.035 155), oklch(0.29 0.05 158));
+  --success-foreground: light-dark(oklch(0.43 0.11 155), oklch(0.86 0.12 155));
+  --warning: light-dark(oklch(0.965 0.035 75), oklch(0.31 0.05 65));
+  --warning-foreground: light-dark(oklch(0.46 0.1 60), oklch(0.88 0.09 75));
+  --border: light-dark(oklch(0.925 0 0), oklch(0.29 0 0));
+  --input: light-dark(oklch(0.655 0 0), oklch(0.53 0 0));
+  --ring: light-dark(var(--core), var(--core));
+  --chart-base: light-dark(oklch(from var(--core) 0.88 calc(c * 0.3) h), oklch(from var(--core) 0.38 calc(c * 0.4) h));
+  --chart-highlight: light-dark(var(--core), var(--core));
+
+  --radius: 0.75rem;
+  --shade: light-dark(oklch(0 0 0 / 0.06), oklch(0 0 0 / 0.35));
+  --shade-strong: light-dark(oklch(0 0 0 / 0.14), oklch(0 0 0 / 0.5));
+}
+
+.light {
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-core: var(--core);
+  --color-core-foreground: var(--core-foreground);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-raised: var(--raised);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-base: var(--chart-base);
+  --color-chart-highlight: var(--chart-highlight);
+
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.25rem;
+  --text-xs--letter-spacing: -0.005em;
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.5rem;
+  --text-sm--letter-spacing: -0.005em;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.625rem;
+  --text-base--letter-spacing: -0.005em;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.75rem;
+  --text-lg--letter-spacing: -0.005em;
+  --text-2xl: 1.375rem;
+  --text-2xl--line-height: 1.5rem;
+  --text-2xl--letter-spacing: -0.022em;
+  --text-3xl: 2rem;
+  --text-3xl--line-height: 2.1875rem;
+  --text-3xl--letter-spacing: -0.03em;
+  --text-4xl: 2.5rem;
+  --text-4xl--line-height: 2.75rem;
+  --text-4xl--letter-spacing: -0.03em;
+  --text-7xl: 4.5rem;
+  --text-7xl--line-height: 4.5rem;
+  --text-7xl--letter-spacing: -0.065em;
+
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
+  --radius-lg: calc(var(--radius) * 1);
+  --radius-xl: calc(var(--radius) * 1.5);
+  --radius-2xl: calc(var(--radius) * 2);
+  --radius-3xl: calc(var(--radius) * 2.75);
+
+  --shadow-xs: 0 1px 2px var(--shade);
+  --shadow-sm: 0 1px 2px var(--shade), 0 2px 6px -2px var(--shade-strong);
+  --shadow-md: 0 1px 2px var(--shade), 0 10px 24px -14px var(--shade-strong);
+  --shadow-lg: 0 2px 4px var(--shade), 0 28px 56px -28px var(--shade-strong);
+}
