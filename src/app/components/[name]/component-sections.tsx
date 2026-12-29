@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
 import type { ApiGroup } from "@/adapters/docs/read-component-api";
 import type { ComponentDocs } from "@/core/domain/component-docs";
 import type { ComponentMeta } from "@/core/domain/component-meta";
 import { describeProp } from "@/registry/describe-prop";
 import { CopyButton, CopyCommand } from "../../_site/copy-command";
+import { IntentLink } from "../../_site/intent-link";
 import { installCommand } from "../../_site/registry-url";
 import { freeComponents } from "../component-list";
 import { sections, type SectionId } from "./sections";
@@ -141,13 +141,13 @@ export function ComponentSections({ meta, docs, source }: ComponentSectionsProps
             const item = freeComponents.find((component) => component.name === name);
             return item && (
               <li key={name}>
-                <Link
+                <IntentLink
                   href={`/components/${name}`}
                   className="block h-full rounded-xl border border-border bg-card p-4 transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
                 >
                   <span className="block font-medium">{item.title}</span>
                   <span className="mt-1 block text-xs text-pretty text-muted-foreground">{item.description}</span>
-                </Link>
+                </IntentLink>
               </li>
             );
           })}
@@ -185,7 +185,7 @@ function Prose({ text }: { text: string }) {
 
 function ComponentLink({ name }: { name: string }) {
   const title = freeComponents.find((item) => item.name === name)?.title ?? name;
-  return <Link href={`/components/${name}`} className={linkClass}>{title}</Link>;
+  return <IntentLink href={`/components/${name}`} className={linkClass}>{title}</IntentLink>;
 }
 
 function ApiTable({ group, docs }: { group: ApiGroup; docs: ComponentDocs }) {
