@@ -9,6 +9,30 @@ npm install
 npm run dev
 ```
 
+## Branches
+
+| Branch | What it holds |
+| --- | --- |
+| `dev` | Finished changes. Every pull request starts here. |
+| `staging` | What goes out next, for a last check. |
+| `main` | What people install: the shadcn CLI reads `public/r` from it. |
+
+```
+feat/… fix/… docs/… ci/… → dev → staging → main
+```
+
+Create your branch from `dev`, and open the pull request against `dev`. Nobody commits directly to these three branches.
+
+```bash
+git switch dev
+git pull
+git switch -c feat/my-change
+```
+
+Changes move from `dev` to `staging`, and from `staging` to `main`, by pull request too. Use a merge commit for those, so the branches keep the same history.
+
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org), such as `fix(dialog): return focus to the button`.
+
 ## Add or change a component
 
 Each component has its own folder in `src/registry/free`, by level:

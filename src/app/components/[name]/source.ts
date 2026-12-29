@@ -1,6 +1,5 @@
 import path from "node:path";
-import { codeToHtml } from "shiki";
-import { readComponentApi, type ApiGroup } from "@/adapters/docs/read-component-api";
+import type { ApiGroup } from "@/adapters/docs/read-component-api";
 import { FilesystemRegistryRepository } from "@/adapters/storage/filesystem-registry-repository";
 import { componentDocs } from "@/registry/docs";
 import { freeComponents } from "../component-list";
@@ -22,14 +21,17 @@ export async function getSource(name: string): Promise<ComponentSource | null> {
   const files = await repository.readComponent(meta);
   const main = files.find((file) => file.name === `${meta.name}.tsx`);
   if (!main) return null;
+  // Loaded here because the highlighter and the TypeScript parser are heavy, and listing the pages needs neither.
+  const [{ codeToHtml }, { readComponentApi }] = await Promise.all([
+    import("shiki"),
+    import("@/adapters/docs/read-component-api"),
+  ]);
+  const highlight = (code: string) =>
+    codeToHtml(code.trimEnd(), {
+      lang: "tsx",
+      themes: { light: "github-light", dark: "github-dark" },
+      defaultColor: "light-dark()",
+    });
   const [html, usageHtml] = await Promise.all([highlight(main.content), highlight(docs.usage)]);
   return { html, usage: docs.usage, usageHtml, api: readComponentApi(files) };
-}
-
-function highlight(code: string): Promise<string> {
-  return codeToHtml(code.trimEnd(), {
-    lang: "tsx",
-    themes: { light: "github-light", dark: "github-dark" },
-    defaultColor: "light-dark()",
-  });
 }
