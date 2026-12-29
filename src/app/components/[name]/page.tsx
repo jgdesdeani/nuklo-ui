@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { Breadcrumb } from "@/registry/free/atoms/breadcrumb";
-import { buttonVariants } from "@/registry/free/atoms/button";
 import { componentDocs } from "@/registry/docs";
 import { CopyCommand } from "../../_site/copy-command";
-import { IntentLink } from "../../_site/intent-link";
 import { installCommand } from "../../_site/registry-url";
+import { ComponentPager } from "./component-pager";
 import { ComponentSections } from "./component-sections";
 import { PageIndex } from "./page-index";
 import { PreviewTabs } from "./preview-tabs";
@@ -59,16 +57,11 @@ async function ComponentArticle({ params }: Pick<PageProps<"/components/[name]">
           <span className="mr-1.5 text-xs text-muted-foreground tabular-nums max-sm:hidden">
             {index + 1} of {freeComponents.length}
           </span>
-          {previous && (
-            <IntentLink href={`/components/${previous.name}`} aria-label={`Previous: ${previous.title}`} className={buttonVariants({ variant: "outline", size: "icon", className: "size-8" })}>
-              <ChevronLeftIcon aria-hidden="true" className="size-4" />
-            </IntentLink>
-          )}
-          {next && (
-            <IntentLink href={`/components/${next.name}`} aria-label={`Next: ${next.title}`} className={buttonVariants({ variant: "outline", size: "icon", className: "size-8" })}>
-              <ChevronRightIcon aria-hidden="true" className="size-4" />
-            </IntentLink>
-          )}
+          <ComponentPager
+            current={meta.name}
+            previous={previous && { name: previous.name, title: previous.title }}
+            next={next && { name: next.name, title: next.title }}
+          />
         </div>
       </div>
 

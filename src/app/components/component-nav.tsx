@@ -11,7 +11,7 @@ export interface NavGroup {
 }
 
 const linkClass =
-  "block rounded-md px-3 py-1.5 text-sm leading-6 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none";
+  "block rounded-md px-3 py-1.5 text-sm leading-6 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset motion-reduce:transition-none";
 
 /** Side list of components. Small screens show it only below a component, not on the overview. */
 export function ComponentNav({ groups }: { groups: readonly NavGroup[] }) {
