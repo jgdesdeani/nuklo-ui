@@ -1,12 +1,12 @@
 "use client";
 
-import type { ComponentPropsWithoutRef } from "react";
+import type { ComponentPropsWithRef } from "react";
 import Link, { useLinkStatus } from "next/link";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 /** A link that loads its whole page when people point at it or focus it, so the click has little left to wait for. */
-export function IntentLink({ href, ...props }: Omit<ComponentPropsWithoutRef<typeof Link>, "href"> & { href: string }) {
+export function IntentLink({ href, ...props }: Omit<ComponentPropsWithRef<typeof Link>, "href"> & { href: string }) {
   const router = useRouter();
   const load = () => router.prefetch(href, { kind: "full" });
   return <Link {...props} href={href} onPointerEnter={load} onFocus={load} onTouchStart={load} />;
